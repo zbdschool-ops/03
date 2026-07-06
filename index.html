@@ -1,0 +1,3681 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Тренажер «Навігатор ризиків» — § 3. Безпека людини в умовах глобальних змін</title>
+<style>
+:root {
+--primary: #1e3a8a;
+--primary-dark: #1e2a5e;
+--primary-light: #3b5ccc;
+--accent: #2563eb;
+--success: #16a34a;
+--danger: #dc2626;
+--warning: #f59e0b;
+--bg: #f1f5f9;
+--card: #ffffff;
+--text: #1e293b;
+--text-muted: #64748b;
+--border: #e2e8f0;
+--cat-military: #dc2626;
+--cat-eco: #16a34a;
+--cat-tech: #f59e0b;
+--cat-social: #2563eb;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+color: var(--text);
+line-height: 1.6;
+min-height: 100vh;
+overflow-x: hidden;
+}
+.top-progress-bar {
+position: fixed; top: 0; left: 0; right: 0;
+height: 4px; background: var(--border); z-index: 1001;
+}
+.top-progress-fill {
+height: 100%;
+background: linear-gradient(90deg, var(--accent), var(--success));
+width: 0%; transition: width 0.5s ease;
+}
+.progress-widget {
+position: fixed; top: 80px; right: 20px;
+background: white; padding: 10px 12px;
+border-radius: 10px;
+box-shadow: 0 2px 10px rgba(30, 58, 138, 0.12);
+z-index: 1000; min-width: 150px;
+display: block;
+}
+.progress-widget-header {
+display: flex; justify-content: space-between; align-items: center;
+margin-bottom: 12px; padding-bottom: 8px;
+border-bottom: 2px solid var(--border);
+}
+.progress-widget-title { font-weight: 700; color: var(--primary); font-size: 12px; }
+.progress-widget-percentage { font-size: 18px; font-weight: 700; color: var(--accent); }
+.progress-widget-mini-map { display: flex; gap: 4px; margin-top: 8px; }
+.mini-step {
+width: 18px; height: 18px; border-radius: 50%;
+background: var(--border);
+display: flex; align-items: center; justify-content: center;
+font-size: 8px; font-weight: 600; color: var(--text-muted);
+}
+.mini-step.current { background: var(--warning); color: white; animation: pulse 1.5s infinite; }
+.mini-step.completed { background: var(--success); color: white; }
+.toast-container {
+position: fixed; top: 100px; right: 20px;
+z-index: 1002; display: flex; flex-direction: column; gap: 8px;
+max-width: calc(100vw - 40px);
+}
+.toast {
+background: white; padding: 16px 20px;
+border-radius: 12px;
+box-shadow: 0 8px 24px rgba(30, 58, 138, 0.2);
+display: flex; align-items: center; gap: 12px;
+animation: toastSlideIn 0.4s ease;
+border-left: 4px solid var(--success);
+min-width: 280px; max-width: 360px;
+}
+.toast.hiding { animation: toastSlideOut 0.4s ease forwards; }
+@keyframes toastSlideIn {
+from { opacity: 0; transform: translateX(100px); }
+to { opacity: 1; transform: translateX(0); }
+}
+@keyframes toastSlideOut {
+from { opacity: 1; transform: translateX(0); }
+to { opacity: 0; transform: translateX(100px); }
+}
+.toast-icon { font-size: 24px; flex-shrink: 0; }
+.toast-message { font-weight: 600; color: var(--text); font-size: 14px; }
+.header {
+background: linear-gradient(135deg, #1e2a5e 0%, #1e3a8a 50%, #2563eb 100%);
+color: white; padding: 24px 32px;
+border-radius: 0 0 16px 16px;
+box-shadow: 0 4px 16px rgba(30, 58, 138, 0.15);
+margin-top: 4px;
+}
+.header-content {
+max-width: 1200px; margin: 0 auto;
+display: flex; justify-content: space-between; align-items: center;
+flex-wrap: wrap; gap: 16px;
+}
+.header h1 { font-size: 22px; font-weight: 700; flex: 1; min-width: 200px; }
+.header-buttons { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn {
+padding: 12px 24px; border-radius: 10px;
+font-weight: 600; cursor: pointer;
+transition: all 0.2s ease; border: none;
+font-size: 16px;
+display: inline-flex; align-items: center; justify-content: center;
+gap: 8px; min-height: 48px; white-space: nowrap;
+}
+.btn-primary { background: var(--accent); color: white; }
+.btn-primary:hover { background: #1d4ed8; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); transform: translateY(-2px); }
+.btn-secondary { background: white; color: var(--accent); border: 2px solid var(--accent); }
+.btn-secondary:hover { background: #eff6ff; }
+.btn-warning { background: var(--warning); color: white; }
+.btn-warning:hover { background: #d97706; }
+.btn-success { background: var(--success); color: white; }
+.btn-success:hover { background: #15803d; }
+.btn:focus { outline: 3px solid #93c5fd; outline-offset: 2px; }
+.container { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
+.hero-unified {
+background: white;
+border-radius: 16px;
+box-shadow: 0 4px 16px rgba(30, 58, 138, 0.08);
+overflow: hidden;
+display: grid;
+grid-template-columns: 1.3fr 0.7fr;
+align-items: stretch;
+}
+.hero-illustration {
+background: white;
+padding: 20px;
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+text-align: center;
+overflow: hidden;
+}
+.hero-illustration img {
+max-width: 100%;
+height: auto;
+max-height: 680px;
+object-fit: contain;
+border-radius: 16px;
+}
+.hero-navigation {
+padding: 20px 24px;
+display: flex;
+flex-direction: column;
+justify-content: center;
+border-left: 1px solid #e2e8f0;
+}
+.hero-navigation h2 {
+color: var(--primary);
+font-size: 16px;
+margin-bottom: 12px;
+padding-bottom: 8px;
+border-bottom: 2px solid var(--border);
+display: flex;
+align-items: center;
+gap: 8px;
+}
+.hero-illustration-title {
+color: var(--primary);
+font-size: 20px;
+font-weight: 700;
+margin-bottom: 16px;
+padding-bottom: 5px;
+border-bottom: 2px solid var(--border);
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+text-align: center;
+}
+.step-navigation {
+display: flex;
+flex-direction: column;
+gap: 8px;
+flex: 1;
+}
+.step-nav-item {
+padding: 8px 10px;
+border-radius: 6px;
+cursor: pointer;
+transition: all 0.3s ease;
+border: 2px solid var(--border);
+display: flex;
+align-items: center;
+gap: 10px;
+}
+.step-nav-item:hover {
+border-color: var(--accent);
+background: #eff6ff;
+transform: translateX(4px);
+}
+.step-nav-item.active {
+border-color: var(--warning);
+background: #fef3c7;
+}
+.step-nav-item.completed {
+border-color: var(--success);
+background: #dcfce7;
+}
+.step-nav-number {
+width: 26px;
+height: 26px;
+border-radius: 50%;
+background: var(--border);
+color: var(--text-muted);
+display: flex; align-items: center; justify-content: center;
+font-weight: 700; flex-shrink: 0; font-size: 11px;
+}
+.step-nav-item.active .step-nav-number { background: var(--warning); color: white; }
+.step-nav-item.completed .step-nav-number { background: var(--success); color: white; }
+.step-nav-item.completed .step-nav-number::after { content: '✓'; font-size: 13px; }
+.step-nav-content { flex: 1; min-width: 0; }
+.step-nav-title { font-weight: 600; color: var(--text); font-size: 12px; margin-bottom: 2px; line-height: 1.3; }
+.step-nav-status { font-size: 10px; color: var(--text-muted); }
+.hero-navigation .btn-primary {
+font-size: 14px;
+padding: 10px 16px;
+margin-top: 12px;
+}
+.info-blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; }
+.card {
+background: var(--card); border-radius: 16px; padding: 28px;
+box-shadow: 0 4px 16px rgba(30, 58, 138, 0.08); margin-bottom: 24px;
+}
+.card h2 { font-size: 22px; margin-bottom: 16px; color: var(--primary); }
+.card h3 { font-size: 18px; margin-bottom: 12px; color: var(--primary-dark); }
+.feature-list { list-style: none; padding: 0; }
+.feature-list li {
+padding: 10px 0 10px 32px; position: relative;
+border-bottom: 1px solid var(--border); font-size: 15px;
+}
+.feature-list li:last-child { border-bottom: none; }
+.feature-list li::before {
+content: attr(data-icon); position: absolute;
+left: 0; font-size: 18px; top: 10px;
+}
+.tip-card {
+background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+border-radius: 12px; padding: 16px;
+text-align: center; margin-top: 24px; font-size: 15px;
+}
+.step-header {
+background: white; border-radius: 16px; padding: 24px;
+margin-bottom: 24px;
+box-shadow: 0 4px 16px rgba(30, 58, 138, 0.08);
+}
+.step-header-top {
+display: flex; justify-content: space-between; align-items: center;
+margin-bottom: 16px; flex-wrap: wrap; gap: 12px;
+}
+.step-title { font-size: 24px; color: var(--primary); font-weight: 700; }
+.step-badge {
+background: var(--warning); color: white;
+padding: 6px 16px; border-radius: 20px;
+font-weight: 600; font-size: 14px;
+}
+.progress-dots { display: flex; gap: 8px; align-items: center; }
+.progress-dot {
+width: 12px; height: 12px; border-radius: 50%;
+background: var(--border); transition: all 0.3s;
+}
+.progress-dot.active { background: var(--accent); transform: scale(1.2); }
+.progress-dot.completed { background: var(--success); }
+.theory-layout { display: grid; grid-template-columns: 1fr 1.5fr; gap: 32px; align-items: start; }
+.theory-image { position: sticky; top: 20px; }
+.theory-image img {
+width: 100%;
+max-width: 400px;
+height: auto;
+border-radius: 12px;
+box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+.interactive-cards { display: grid; gap: 16px; margin: 24px 0; }
+.interactive-card {
+background: white; border: 2px solid var(--border);
+border-radius: 14px; padding: 20px;
+cursor: pointer; transition: all 0.3s ease;
+}
+.interactive-card:hover { border-color: var(--accent); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15); transform: translateY(-2px); }
+.interactive-card:focus { outline: 3px solid #93c5fd; outline-offset: 2px; }
+.interactive-card.revealed { border-color: var(--success); background: #dcfce7; }
+.card-front { display: flex; align-items: center; gap: 12px; }
+.card-icon {
+width: 48px; height: 48px; background: var(--bg);
+border-radius: 12px;
+display: flex; align-items: center; justify-content: center;
+font-size: 24px; flex-shrink: 0;
+}
+.card-title { font-weight: 600; font-size: 16px; color: var(--text); }
+.card-content {
+margin-top: 16px; padding-top: 16px;
+border-top: 2px solid var(--border);
+display: none; animation: fadeIn 0.3s ease;
+}
+.interactive-card.revealed .card-content { display: block; }
+.image-container {
+position: relative; text-align: center;
+margin: 24px 0;
+border-radius: 12px; overflow: hidden;
+background: var(--bg);
+padding: 20px;
+}
+.image-container img {
+width: 100%;
+max-width: 600px;
+height: auto;
+display: block;
+border-radius: 10px;
+margin: 0 auto;
+}
+.hotspot {
+position: absolute; width: 44px; height: 44px;
+background: var(--warning); border: 3px solid white;
+border-radius: 50%;
+display: flex; align-items: center; justify-content: center;
+font-weight: 700; color: white; cursor: pointer;
+box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+transition: all 0.3s; z-index: 10; font-size: 20px;
+}
+.hotspot:hover:not(.found) { transform: scale(1.2); background: var(--accent); }
+.hotspot.found { background: var(--success); cursor: default; animation: pulseFound 0.6s ease; }
+@keyframes pulseFound {
+0%, 100% { transform: scale(1); }
+50% { transform: scale(1.2); }
+}
+.risk-label {
+position: absolute; background: white;
+border: 2px solid var(--success); border-radius: 10px;
+padding: 8px 12px;
+box-shadow: 0 4px 12px rgba(22, 163, 74, 0.2);
+font-size: 13px; font-weight: 600; color: var(--success);
+z-index: 9; animation: labelAppear 0.4s ease;
+min-width: 160px; text-align: left;
+}
+.risk-label::before {
+content: '✓'; display: inline-block;
+width: 20px; height: 20px; background: var(--success);
+color: white; border-radius: 50%;
+text-align: center; line-height: 20px;
+font-size: 12px; margin-right: 6px; vertical-align: middle;
+}
+.risk-label .risk-desc {
+display: block; font-weight: 400;
+color: var(--text-muted); font-size: 12px;
+margin-top: 4px; padding-left: 26px;
+}
+@keyframes labelAppear {
+from { opacity: 0; transform: scale(0.8); }
+to { opacity: 1; transform: scale(1); }
+}
+.risk-counter { display: flex; justify-content: center; gap: 8px; margin: 16px 0; font-weight: 600; color: var(--primary); }
+.risk-counter-item {
+width: 32px; height: 32px; border-radius: 50%;
+background: var(--border);
+display: flex; align-items: center; justify-content: center;
+font-size: 14px; color: var(--text-muted); transition: all 0.3s;
+}
+.risk-counter-item.found { background: var(--success); color: white; }
+.chain-builder {
+display: flex;
+flex-direction: column;
+gap: 12px;
+margin: 20px 0;
+}
+.chain-step {
+background: white;
+border: 2px solid var(--border);
+border-radius: 12px;
+padding: 14px 18px;
+display: flex;
+align-items: center;
+gap: 12px;
+font-size: 14px;
+}
+.chain-step-number {
+width: 32px;
+height: 32px;
+border-radius: 50%;
+background: var(--accent);
+color: white;
+display: flex;
+align-items: center;
+justify-content: center;
+font-weight: 700;
+flex-shrink: 0;
+}
+.chain-step-arrow {
+text-align: center;
+color: var(--text-muted);
+font-size: 20px;
+}
+.chain-step select {
+flex: 1;
+padding: 10px;
+border: 2px solid var(--border);
+border-radius: 8px;
+font-size: 14px;
+background: white;
+cursor: pointer;
+}
+.chain-step select:focus {
+outline: 3px solid #93c5fd;
+outline-offset: 2px;
+border-color: var(--accent);
+}
+.infographic-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+gap: 16px; margin: 24px 0;
+}
+.infographic-card {
+background: white; border: 2px solid var(--border);
+border-radius: 14px; padding: 20px;
+cursor: pointer; transition: all 0.3s ease;
+text-align: center; min-height: 160px;
+display: flex; flex-direction: column;
+align-items: center; justify-content: center;
+}
+.infographic-card:hover { border-color: var(--accent); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15); transform: translateY(-2px); }
+.infographic-card:focus { outline: 3px solid #93c5fd; outline-offset: 2px; }
+.infographic-card.revealed { border-color: var(--success); background: #dcfce7; text-align: left; align-items: flex-start; justify-content: flex-start; }
+.infographic-icon { font-size: 40px; margin-bottom: 12px; }
+.infographic-title { font-weight: 700; font-size: 15px; color: var(--primary); }
+.infographic-example {
+margin-top: 10px; padding-top: 10px;
+border-top: 2px solid var(--border);
+font-size: 14px; color: var(--text);
+display: none; width: 100%;
+}
+.infographic-card.revealed .infographic-example { display: block; }
+.infographic-card.revealed .infographic-icon { font-size: 32px; margin-bottom: 6px; }
+.infographic-card.revealed .infographic-title { font-size: 14px; }
+.category-block { background: var(--bg); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+.category-title { font-weight: 700; font-size: 16px; color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.category-options { display: grid; gap: 8px; }
+.category-option {
+padding: 12px 16px; background: white;
+border: 2px solid var(--border); border-radius: 10px;
+cursor: pointer; transition: all 0.2s; font-size: 14px;
+}
+.category-option:hover { border-color: var(--accent); background: #eff6ff; }
+.category-option.selected { border-color: var(--warning); background: #fef3c7; }
+.category-option.correct { border-color: var(--success); background: #dcfce7; }
+.category-option.incorrect { border-color: var(--danger); background: #fee2e2; }
+.drag-container {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 24px;
+margin: 24px 0;
+}
+.drag-source, .drag-target {
+background: var(--bg);
+border-radius: 12px;
+padding: 20px;
+}
+.drag-source h4, .drag-target h4 {
+font-size: 16px;
+color: var(--primary);
+margin-bottom: 16px;
+padding-bottom: 8px;
+border-bottom: 2px solid var(--border);
+}
+.drag-item {
+background: white;
+border: 2px solid var(--border);
+border-radius: 10px;
+padding: 10px 12px;
+margin-bottom: 8px;
+cursor: grab;
+transition: all 0.2s ease;
+display: flex;
+align-items: center;
+gap: 8px;
+font-size: 12px;
+font-weight: 500;
+line-height: 1.4;
+word-wrap: break-word;
+}
+.drag-item:hover {
+border-color: var(--accent);
+box-shadow: 0 2px 8px rgba(37, 99, 235, 0.15);
+transform: translateY(-2px);
+}
+.drag-item:active { cursor: grabbing; }
+.drag-item.dragging { opacity: 0.5; transform: rotate(2deg); }
+.drop-zone {
+background: white;
+border: 2px dashed var(--border);
+border-radius: 10px;
+padding: 10px;
+margin-bottom: 8px;
+min-height: 60px;
+display: flex;
+flex-wrap: wrap;
+gap: 6px;
+align-items: flex-start;
+transition: all 0.2s ease;
+}
+.drop-zone.drag-over {
+border-color: var(--accent);
+background: #eff6ff;
+border-style: solid;
+}
+.drop-zone.correct {
+border-color: var(--success);
+background: #dcfce7;
+}
+.drop-zone.incorrect {
+border-color: var(--danger);
+background: #fee2e2;
+}
+.drop-zone h4 {
+width: 100%;
+font-size: 14px;
+margin-bottom: 8px;
+color: var(--primary);
+}
+.task-options { display: grid; gap: 12px; margin: 20px 0; }
+.option {
+padding: 16px; border: 2px solid var(--border);
+border-radius: 12px; cursor: pointer;
+transition: all 0.2s;
+display: flex; align-items: flex-start; gap: 12px;
+}
+.option:hover:not(.disabled) { border-color: var(--accent); background: #eff6ff; }
+.option.selected { border-color: var(--accent); background: #eff6ff; }
+.option.correct { border-color: var(--success); background: #dcfce7; }
+.option.incorrect { border-color: var(--danger); background: #fee2e2; }
+.option.disabled { cursor: default; opacity: 0.8; }
+.option-radio, .option-checkbox {
+width: 24px; height: 24px;
+border: 2px solid var(--border);
+display: flex; align-items: center; justify-content: center;
+flex-shrink: 0; margin-top: 2px;
+}
+.option-radio { border-radius: 50%; }
+.option-checkbox { border-radius: 6px; }
+.option.selected .option-radio,
+.option.selected .option-checkbox { border-color: var(--accent); background: var(--accent); }
+.option.selected .option-radio::after,
+.option.selected .option-checkbox::after { content: '✓'; color: white; font-size: 14px; }
+.option.correct .option-radio,
+.option.correct .option-checkbox { border-color: var(--success); background: var(--success); }
+.option.correct .option-radio::after,
+.option.correct .option-checkbox::after { content: '✓'; color: white; font-size: 14px; }
+.option.incorrect .option-radio,
+.option.incorrect .option-checkbox { border-color: var(--danger); background: var(--danger); }
+.option.incorrect .option-radio::after,
+.option.incorrect .option-checkbox::after { content: '✕'; color: white; font-size: 14px; }
+.option-text { flex: 1; }
+.option-label { font-weight: 600; margin-bottom: 4px; }
+.option-explanation { font-size: 14px; color: var(--text-muted); display: none; margin-top: 8px; }
+.option.correct .option-explanation,
+.option.incorrect .option-explanation { display: block; }
+.checklist {
+display: grid;
+gap: 12px;
+margin: 20px 0;
+}
+.checklist-item {
+background: white;
+border: 2px solid var(--border);
+border-radius: 12px;
+padding: 16px 18px;
+cursor: pointer;
+transition: all 0.2s ease;
+display: flex;
+align-items: center;
+gap: 14px;
+font-size: 15px;
+font-weight: 500;
+}
+.checklist-item:hover {
+border-color: var(--accent);
+background: #eff6ff;
+transform: translateY(-2px);
+box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+}
+.checklist-item.checked {
+border-color: var(--success);
+background: #dcfce7;
+}
+.checklist-icon {
+width: 32px;
+height: 32px;
+border: 2px solid var(--border);
+border-radius: 8px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 18px;
+color: transparent;
+flex-shrink: 0;
+transition: all 0.2s ease;
+background: white;
+}
+.checklist-item.checked .checklist-icon {
+background: var(--success);
+border-color: var(--success);
+color: white;
+}
+.checklist-text { flex: 1; color: var(--text); }
+.checklist-emoji { font-size: 20px; flex-shrink: 0; }
+.checklist-counter {
+text-align: center;
+font-weight: 700;
+color: var(--primary);
+margin-top: 16px;
+font-size: 16px;
+}
+.info-blocks-row {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 20px;
+margin-bottom: 24px;
+}
+.info-blocks-row-3 {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 20px;
+margin-bottom: 24px;
+}
+.info-block {
+background: white;
+border: 2px solid var(--border);
+border-radius: 14px;
+padding: 24px;
+transition: all 0.3s ease;
+display: flex;
+flex-direction: column;
+}
+.info-block:hover {
+box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+}
+.info-block-header {
+display: flex;
+align-items: center;
+gap: 12px;
+margin-bottom: 16px;
+padding-bottom: 12px;
+border-bottom: 2px solid var(--border);
+}
+.info-block-icon {
+width: 48px;
+height: 48px;
+background: var(--bg);
+border-radius: 12px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 24px;
+flex-shrink: 0;
+}
+.info-block-title {
+font-size: 16px;
+font-weight: 700;
+color: var(--primary);
+}
+.info-block-lead {
+font-size: 13px;
+color: var(--text-muted);
+margin-bottom: 12px;
+font-style: italic;
+}
+.info-block-list {
+list-style: none;
+padding: 0;
+margin-top: auto;
+}
+.info-block-list li {
+padding: 8px 10px;
+background: var(--bg);
+border-radius: 8px;
+margin-bottom: 6px;
+font-size: 13px;
+display: flex;
+align-items: flex-start;
+gap: 8px;
+line-height: 1.4;
+}
+.info-block-list li:last-child { margin-bottom: 0; }
+.info-block-list li .list-icon {
+font-size: 14px;
+flex-shrink: 0;
+margin-top: 1px;
+}
+.tip-card-inline {
+background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+border-radius: 12px;
+padding: 16px 20px;
+font-size: 15px;
+display: flex;
+align-items: center;
+gap: 12px;
+margin-top: 24px;
+}
+.tip-card-icon { font-size: 24px; flex-shrink: 0; }
+.pyramid-container {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 12px;
+margin: 24px 0;
+}
+.pyramid-level {
+background: white;
+border: 2px solid var(--border);
+border-radius: 12px;
+padding: 16px;
+cursor: pointer;
+transition: all 0.3s ease;
+text-align: center;
+font-weight: 600;
+display: flex;
+align-items: center;
+gap: 12px;
+justify-content: center;
+}
+.pyramid-level:hover {
+border-color: var(--accent);
+transform: translateY(-2px);
+box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+}
+.pyramid-level.level-1 { width: 40%; background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); border-color: #93c5fd; }
+.pyramid-level.level-2 { width: 60%; background: linear-gradient(135deg, #fed7aa 0%, #fdba74 100%); border-color: #fb923c; }
+.pyramid-level.level-3 { width: 80%; background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%); border-color: #f9a8d4; }
+.pyramid-level.level-4 { width: 100%; background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); border-color: #86efac; }
+.pyramid-level .pyramid-icon { font-size: 24px; }
+.pyramid-details {
+background: var(--bg);
+border-radius: 12px;
+padding: 16px;
+margin-top: 16px;
+display: none;
+animation: fadeIn 0.3s ease;
+}
+.pyramid-details.show { display: block; }
+.feedback { padding: 16px; border-radius: 12px; margin: 16px 0; animation: fadeIn 0.3s ease; }
+.feedback-success { background: #dcfce7; border: 2px solid var(--success); color: #166534; }
+.feedback-error { background: #fee2e2; border: 2px solid var(--danger); color: #991b1b; }
+.feedback-warning { background: #fef3c7; border: 2px solid var(--warning); color: #92400e; }
+.navigation { display: flex; justify-content: space-between; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
+.navigation .btn { flex: 1; min-width: 140px; }
+.modal-overlay {
+position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+background: rgba(15, 23, 42, 0.6);
+backdrop-filter: blur(4px);
+display: flex; align-items: center; justify-content: center;
+z-index: 2000; opacity: 0; visibility: hidden;
+transition: all 0.3s ease; padding: 20px;
+}
+.modal-overlay.active { opacity: 1; visibility: visible; }
+.modal {
+background: white; border-radius: 16px; padding: 32px;
+max-width: 560px; width: 100%; max-height: 90vh;
+overflow-y: auto;
+box-shadow: 0 12px 40px rgba(30, 58, 138, 0.22);
+transform: scale(0.9); transition: transform 0.3s ease;
+}
+.modal-overlay.active .modal { transform: scale(1); }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; gap: 12px; }
+.modal-header h2 { color: var(--primary); font-size: 22px; }
+.modal-close {
+background: none; border: none; font-size: 28px;
+cursor: pointer; color: var(--text-muted);
+width: 40px; height: 40px;
+display: flex; align-items: center; justify-content: center;
+border-radius: 8px;
+}
+.modal-close:hover { background: var(--bg); color: var(--text); }
+.step6-header {
+background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+color: white;
+padding: 32px;
+border-radius: 16px;
+margin-bottom: 24px;
+text-align: center;
+box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3);
+}
+.step6-header h2 {
+font-size: 28px;
+font-weight: 800;
+margin-bottom: 8px;
+}
+.step6-header p {
+font-size: 16px;
+opacity: 0.9;
+}
+.stats-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+gap: 20px;
+margin-bottom: 24px;
+}
+.stat-card {
+background: white;
+padding: 20px;
+border-radius: 12px;
+box-shadow: 0 4px 12px rgba(30, 58, 138, 0.08);
+text-align: center;
+}
+.stat-value {
+font-size: 32px;
+font-weight: 800;
+color: var(--primary);
+}
+.stat-label {
+font-size: 14px;
+color: var(--text-muted);
+margin-top: 4px;
+}
+.progress-circle-container {
+display: flex;
+justify-content: center;
+align-items: center;
+margin: 24px 0;
+position: relative;
+}
+.progress-circle {
+width: 180px;
+height: 180px;
+border-radius: 50%;
+background: conic-gradient(var(--success) 0%, var(--bg) 0%);
+display: flex;
+justify-content: center;
+align-items: center;
+transition: background 1s ease;
+box-shadow: 0 4px 16px rgba(30, 58, 138, 0.1);
+}
+.progress-circle-inner {
+width: 140px;
+height: 140px;
+background: white;
+border-radius: 50%;
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+}
+.circle-percentage {
+font-size: 40px;
+font-weight: 800;
+color: var(--primary);
+}
+.circle-label {
+font-size: 14px;
+color: var(--text-muted);
+}
+.level-badge {
+display: inline-flex;
+align-items: center;
+gap: 12px;
+background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+border: 2px solid #bfdbfe;
+padding: 16px 24px;
+border-radius: 12px;
+margin: 16px 0;
+}
+.level-badge-icon {
+font-size: 40px;
+}
+.level-badge-text {
+text-align: left;
+}
+.level-badge-title {
+font-size: 18px;
+font-weight: 700;
+color: var(--primary);
+}
+.level-badge-desc {
+font-size: 14px;
+color: var(--text-muted);
+}
+.steps-summary {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+gap: 16px;
+margin: 24px 0;
+}
+.step-card {
+background: white;
+padding: 16px;
+border-radius: 12px;
+border: 2px solid var(--border);
+display: flex;
+align-items: center;
+gap: 12px;
+}
+.step-card-icon {
+width: 40px;
+height: 40px;
+background: var(--bg);
+border-radius: 10px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 20px;
+}
+.step-card-info { flex: 1; }
+.step-card-title { font-weight: 600; font-size: 15px; color: var(--text); }
+.step-card-status { font-size: 13px; color: var(--text-muted); }
+.step-card-status.completed { color: var(--success); font-weight: 600; }
+.star-rating {
+display: flex;
+gap: 8px;
+margin-top: 8px;
+}
+.star {
+font-size: 24px;
+cursor: pointer;
+color: var(--border);
+transition: color 0.2s ease;
+}
+.star:hover,
+.star.active {
+color: var(--warning);
+}
+.skill-eval {
+margin-bottom: 20px;
+padding-bottom: 16px;
+border-bottom: 1px solid var(--border);
+}
+.skill-eval:last-child {
+border-bottom: none;
+margin-bottom: 0;
+padding-bottom: 0;
+}
+.skill-title {
+font-weight: 600;
+font-size: 16px;
+color: var(--text);
+}
+.text-center { text-align: center; }
+.mb-16 { margin-bottom: 16px; }
+.mb-24 { margin-bottom: 24px; }
+.mt-24 { margin-top: 24px; }
+.hidden { display: none !important; }
+@keyframes pulse {
+0%, 100% { transform: scale(1); }
+50% { transform: scale(1.05); }
+}
+@keyframes fadeIn {
+from { opacity: 0; transform: translateY(-10px); }
+to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 968px) {
+.hero-unified { grid-template-columns: 1fr; }
+.hero-illustration { border-right: none; border-bottom: 2px dashed var(--accent); min-height: 300px; }
+.info-blocks { grid-template-columns: 1fr; }
+.theory-layout { grid-template-columns: 1fr; }
+.theory-image { position: relative; top: 0; }
+.progress-widget { display: none !important; }
+.drag-container { grid-template-columns: 1fr; }
+.info-blocks-row { grid-template-columns: 1fr; }
+.info-blocks-row-3 { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+.header { padding: 16px; border-radius: 0 0 12px 12px; }
+.header h1 { font-size: 16px; }
+.header-buttons .btn { padding: 10px 12px; font-size: 14px; }
+.container { padding: 20px 16px; }
+.card { padding: 20px; }
+.hero-illustration { padding: 24px 16px; min-height: 250px; }
+.hero-navigation { padding: 20px 16px; }
+.hotspot { width: 36px; height: 36px; font-size: 16px; }
+.risk-label { font-size: 11px; padding: 6px 10px; min-width: 130px; }
+.navigation .btn { width: 100%; min-width: 100%; }
+.infographic-grid { grid-template-columns: 1fr 1fr; }
+.task-options, .category-options { grid-template-columns: 1fr; }
+.pyramid-level { font-size: 14px; padding: 12px; }
+}
+@media (max-width: 480px) {
+.step-title { font-size: 18px; }
+.card h2 { font-size: 18px; }
+.infographic-grid { grid-template-columns: 1fr; }
+.option { padding: 12px; font-size: 13px; }
+.category-option { padding: 10px 12px; font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<div class="top-progress-bar">
+<div class="top-progress-fill" id="topProgressBar"></div>
+</div>
+<div class="progress-widget" id="progressWidget">
+<div class="progress-widget-header">
+<span class="progress-widget-title">📊 Прогрес</span>
+<span class="progress-widget-percentage" id="widgetPercentage">0%</span>
+</div>
+<div style="font-size: 10px; color: var(--text-muted); margin-bottom: 6px;">
+Виконано: <strong id="widgetTasks">0/17</strong>
+</div>
+<div class="progress-widget-mini-map" id="widgetMiniMap"></div>
+</div>
+<div class="toast-container" id="toastContainer"></div>
+<header class="header">
+<div class="header-content">
+<h1 id="headerTitle">🎯 Тренажер «Навігатор ризиків»</h1>
+<div class="header-buttons">
+<button class="btn btn-secondary" onclick="goToMainPage()">← До змісту</button>
+<button class="btn btn-secondary" onclick="showProgressModal()">📊 Прогрес</button>
+<button class="btn btn-secondary" onclick="showHelpModal()">❓ Як працювати?</button>
+</div>
+</div>
+</header>
+
+<main class="container" id="mainPage">
+<div class="hero-unified">
+<div class="hero-illustration">
+<div class="hero-illustration-title">🌍 § 3. Безпека людини в умовах глобальних змін</div>
+<img src="https://res.cloudinary.com/dmydvhkzr/image/upload/v1783151315/01_ohiwyg.png" alt="Глобальні зміни та безпека">
+</div>
+<div class="hero-navigation">
+<h2>🧭 Навігація по кроках</h2>
+<div class="step-navigation" id="stepNavigation"></div>
+<button class="btn btn-primary mt-24" onclick="goToStep(1)" style="width: 100%; font-size: 17px; padding: 14px;">
+Розпочати параграф →
+</button>
+</div>
+</div>
+<div class="info-blocks">
+<div class="card" style="margin: 0;">
+<h3>🔍 У цьому параграфі ти:</h3>
+<ul class="feature-list">
+<li data-icon="🌍">дослідиш, як глобальні зміни впливають на безпеку</li>
+<li data-icon="⚠️">проаналізуєш сучасні глобальні загрози</li>
+<li data-icon="🤝">дізнаєшся про міжнародне співробітництво</li>
+<li data-icon="🛡️">зрозумієш роль держави та громад</li>
+<li data-icon="🔗">побачиш зв'язок між особистою та громадською безпекою</li>
+</ul>
+</div>
+<div class="card" style="margin: 0;">
+<h3>📋 Що ти робитимеш?</h3>
+<ul class="feature-list">
+<li data-icon="👆">Натискати на інтерактивні елементи</li>
+<li data-icon="📋">Виконувати завдання</li>
+<li data-icon="⚖️">Аналізувати ситуації</li>
+<li data-icon="💡">Ухвалювати безпечні рішення</li>
+<li data-icon="⭐">Оцінювати власні вміння</li>
+</ul>
+</div>
+</div>
+<div class="tip-card">
+💡 <strong>Порада:</strong> Глобальна безпека починається з тебе! Кожна твоя дія впливає на оточення.
+</div>
+</main>
+
+<!-- ========== КРОК 1 ========== -->
+<main class="container hidden" id="step1Page">
+<div class="step-header">
+<div class="step-header-top">
+<h2 class="step-title">🔍 Крок 1. Стартова ситуація</h2>
+<span class="step-badge">2 завдання</span>
+</div>
+<div class="progress-dots">
+<div class="progress-dot active"></div>
+<div class="progress-dot"></div>
+<div class="progress-dot"></div>
+<div class="progress-dot"></div>
+<div class="progress-dot"></div>
+<div class="progress-dot"></div>
+</div>
+</div>
+<section class="card" id="s1Theory">
+<h2>📖 Ознайомся з основними поняттями</h2>
+<div class="theory-layout">
+<div class="theory-image">
+<img src="https://res.cloudinary.com/dmydvhkzr/image/upload/v1783096977/step1_theory_illustration_ryev2w.png" alt="Глобальні зміни">
+</div>
+<div class="theory-content">
+<p>Натискай на картки, щоб дізнатися більше про глобальні зміни та їх вплив.</p>
+<div class="interactive-cards">
+<div class="interactive-card" tabindex="0" role="button" onclick="toggleCard(this)">
+<div class="card-front">
+<div class="card-icon">🌍</div>
+<div class="card-title">Що таке глобальні зміни?</div>
+</div>
+<div class="card-content">
+<p><strong>Глобальні зміни — це процеси, що впливають на весь світ.</strong></p>
+<p>Вони не мають кордонів: зміна клімату, пандемії, кіберзагрози, міграційні кризи стосуються кожної людини.</p>
+</div>
+</div>
+<div class="interactive-card" tabindex="0" role="button" onclick="toggleCard(this)">
+<div class="card-front">
+<div class="card-icon">🔗</div>
+<div class="card-title">Чому дії однієї людини важливі?</div>
+</div>
+<div class="card-content">
+<p><strong>Ланцюгова реакція.</strong></p>
+<p>Коли одна людина вимикає світло, економить воду або поширює фейк — це впливає на тисячі інших. Безпека — це спільна відповідальність.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="navigation">
+<button class="btn btn-secondary" onclick="goToMainPage()">← До змісту</button>
+<button class="btn btn-primary" onclick="showS1('s1Task1')">Далі: Завдання 1 →</button>
+</div>
+</section>
+
+<section class="card hidden" id="s1Task1">
+<h2>📋 Завдання 1. Знайди наслідки аномальної спеки</h2>
+<div class="feedback feedback-warning mb-24">
+<strong>📌 Ситуація:</strong> Через аномальну спеку в місті стається перевантаження електромережі. Вимикається світло, перестають працювати світлофори, у багатьох зникає інтернет, а в супермаркетах псуються продукти.
+</div>
+<p class="mb-16"><strong>👆 Натискай на + на зображенні, щоб знайти наслідки.</strong></p>
+<div class="risk-counter" id="riskCounter">
+<div class="risk-counter-item">1</div>
+<div class="risk-counter-item">2</div>
+<div class="risk-counter-item">3</div>
+<div class="risk-counter-item">4</div>
+</div>
+<div class="image-container" id="imageContainer">
+<img src="https://res.cloudinary.com/dmydvhkzr/image/upload/v1783153228/02_bdt4wt.png" alt="Місто під час аномальної спеки">
+<div class="hotspot" style="top: 15%; left: 20%;" data-risk="power" onclick="findRisk(this)">+</div>
+<div class="hotspot" style="top: 40%; left: 45%;" data-risk="traffic" onclick="findRisk(this)">+</div>
+<div class="hotspot" style="top: 35%; left: 72%;" data-risk="internet" onclick="findRisk(this)">+</div>
+<div class="hotspot" style="top: 65%; left: 30%;" data-risk="food" onclick="findRisk(this)">+</div>
+</div>
+<div id="s1Task1Feedback" class="feedback" style="display:none;"></div>
+<div class="navigation">
+<button class="btn btn-secondary" onclick="showS1('s1Theory')">← Назад</button>
+<button class="btn btn-primary" onclick="checkS1Task1()">✓ Перевірити</button>
+<button class="btn btn-warning" onclick="retryS1Task1()">🔄 Спробувати ще раз</button>
+<button class="btn btn-success" onclick="showS1('s1Task2')">Далі: Завдання 2 →</button>
+</div>
+</section>
+
+<section class="card hidden" id="s1Task2">
+<h2>📋 Завдання 2. Чому дії однієї людини важливі?</h2>
+<div class="feedback feedback-warning mb-24">
+<strong>📌 Ситуація:</strong> Під час спеки сусід вирішив поливати газон питною водою з крана, хоча в районі обмежене водопостачання.
+</div>
+<p class="mb-16"><strong>Чому дії однієї людини можуть мати наслідки для всього району?</strong> <em>(обери всі правильні)</em></p>
+<div class="task-options" id="s1Task2Options">
+<div class="option" data-correct="true" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text"><div class="option-label">Зменшує запас води для інших мешканців</div></div>
+</div>
+<div class="option" data-correct="true" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text"><div class="option-label">Створює прецедент — інші можуть наслідувати</div></div>
+</div>
+<div class="option" data-correct="false" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text">
+<div class="option-label">Це не впливає на інших</div>
+<div class="option-explanation">❌ Кожна дія має наслідки для громади!</div>
+</div>
+</div>
+<div class="option" data-correct="true" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text"><div class="option-label">Підвищує навантаження на водопровід</div></div>
+</div>
+<div class="option" data-correct="true" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text"><div class="option-label">Може призвести до дефіциту води для лікарень</div></div>
+</div>
+</div>
+<div id="s1Task2Feedback" class="feedback" style="display:none;"></div>
+<div class="navigation">
+<button class="btn btn-secondary" onclick="showS1('s1Task1')">← Назад</button>
+<button class="btn btn-primary" onclick="checkS1Task2()">✓ Перевірити</button>
+<button class="btn btn-warning" onclick="retryS1Task2()">🔄 Спробувати ще раз</button>
+<button class="btn btn-success" onclick="goToStep(2)">Далі: Крок 2 →</button>
+</div>
+</section>
+</main>
+
+<!-- ========== КРОК 2 ========== -->
+<main class="container hidden" id="step2Page">
+<div class="step-header">
+<div class="step-header-top">
+<h2 class="step-title">⚠️ Крок 2. Сучасні глобальні проблеми безпеки</h2>
+<span class="step-badge">4 завдання</span>
+</div>
+<div class="progress-dots">
+<div class="progress-dot completed"></div>
+<div class="progress-dot active"></div>
+<div class="progress-dot"></div>
+<div class="progress-dot"></div>
+<div class="progress-dot"></div>
+<div class="progress-dot"></div>
+</div>
+</div>
+<section class="card" id="s2Theory">
+<h2>📖 Теоретичний блок</h2>
+<div class="theory-layout">
+<div class="theory-image">
+<img src="https://res.cloudinary.com/dmydvhkzr/image/upload/v1783168678/887bfe10-552f-4d78-b9e8-180e21b96581_ufc8ev.png" alt="4 категорії глобальних загроз">
+</div>
+<div class="theory-content">
+<h3>4 категорії глобальних загроз</h3>
+<p>Натискай на картки, щоб дізнатися більше про кожну категорію.</p>
+<div class="interactive-cards">
+<div class="interactive-card" tabindex="0" role="button" onclick="toggleCard(this)">
+<div class="card-front">
+<div class="card-icon" style="background: #fee2e2;">⚔️</div>
+<div class="card-title" style="color: var(--cat-military);">Воєнно-політичні загрози</div>
+</div>
+<div class="card-content">
+<div class="info-block-list">
+<div><span class="list-icon">🔥</span><span>Загроза війни</span></div>
+<div><span class="list-icon">💣</span><span>Міжнародний тероризм</span></div>
+<div><span class="list-icon">⚔️</span><span>Збройні конфлікти</span></div>
+<div><span class="list-icon">🚶</span><span>Міграційні кризи</span></div>
+</div>
+</div>
+</div>
+<div class="interactive-card" tabindex="0" role="button" onclick="toggleCard(this)">
+<div class="card-front">
+<div class="card-icon" style="background: #dcfce7;">🌱</div>
+<div class="card-title" style="color: var(--cat-eco);">Екологічні загрози</div>
+</div>
+<div class="card-content">
+<div class="info-block-list">
+<div><span class="list-icon">🌡️</span><span>Зміна клімату</span></div>
+<div><span class="list-icon">💧</span><span>Дефіцит питної води</span></div>
+<div><span class="list-icon">🏜️</span><span>Посухи й опустелювання</span></div>
+<div><span class="list-icon">🗑️</span><span>Забруднення довкілля</span></div>
+<div><span class="list-icon">🌫️</span><span>Руйнування озонового шару</span></div>
+</div>
+</div>
+</div>
+<div class="interactive-card" tabindex="0" role="button" onclick="toggleCard(this)">
+<div class="card-front">
+<div class="card-icon" style="background: #fef3c7;">⚙️</div>
+<div class="card-title" style="color: var(--cat-tech);">Техногенні загрози</div>
+</div>
+<div class="card-content">
+<div class="info-block-list">
+<div><span class="list-icon">☢️</span><span>Аварії на АЕС</span></div>
+<div><span class="list-icon">🚗</span><span>Аварії на транспорті</span></div>
+<div><span class="list-icon">💻</span><span>Кібератаки на важливі системи</span></div>
+<div><span class="list-icon">🔧</span><span>Технічні збої</span></div>
+<div><span class="list-icon">📱</span><span>Залежність від технологій</span></div>
+</div>
+</div>
+</div>
+<div class="interactive-card" tabindex="0" role="button" onclick="toggleCard(this)">
+<div class="card-front">
+<div class="card-icon" style="background: #dbeafe;">🏥</div>
+<div class="card-title" style="color: var(--cat-social);">Соціально-медичні загрози</div>
+</div>
+<div class="card-content">
+<div class="info-block-list">
+<div><span class="list-icon">🦠</span><span>Пандемії та епідемії</span></div>
+<div><span class="list-icon">🚶‍♂️</span><span>Масова міграція</span></div>
+<div><span class="list-icon">⚖️</span><span>Нерівний доступ до ресурсів</span></div>
+<div><span class="list-icon">🧠</span><span>Психічне здоров'я і стрес</span></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="navigation">
+<button class="btn btn-secondary" onclick="goToMainPage()">← До змісту</button>
+<button class="btn btn-primary" onclick="showS2('s2Task1')">Далі: Завдання 1 →</button>
+</div>
+</section>
+
+<section class="card hidden" id="s2Task1">
+<h2>📋 Завдання 1. Розподіли загрози за категоріями</h2>
+<div class="feedback feedback-warning mb-24">
+<strong>📌 Інструкція:</strong> Перетягни картки у відповідну категорію.
+</div>
+<div class="drag-container">
+<div class="drag-source">
+<h4>📦 Загрози:</h4>
+<div id="s2DragItems">
+<div class="drag-item" draggable="true" data-category="military">⚔️ Загроза війни</div>
+<div class="drag-item" draggable="true" data-category="eco">🌡️ Зміна клімату</div>
+<div class="drag-item" draggable="true" data-category="tech">💻 Кібератаки</div>
+<div class="drag-item" draggable="true" data-category="social">🦠 Пандемії</div>
+<div class="drag-item" draggable="true" data-category="military">💣 Тероризм</div>
+<div class="drag-item" draggable="true" data-category="eco">💧 Дефіцит води</div>
+<div class="drag-item" draggable="true" data-category="tech">☢️ Аварії на АЕС</div>
+<div class="drag-item" draggable="true" data-category="social">🧠 Психічне здоров'я</div>
+<div class="drag-item" draggable="true" data-category="military">🚶 Міграційні кризи</div>
+<div class="drag-item" draggable="true" data-category="eco">🏜️ Опустелювання</div>
+<div class="drag-item" draggable="true" data-category="tech">🚗 Аварії на транспорті</div>
+<div class="drag-item" draggable="true" data-category="social">⚖️ Нерівний доступ</div>
+</div>
+</div>
+<div class="drag-target">
+<h4>🔢 Розподіли за категоріями:</h4>
+<div class="drop-zone" id="s2ZoneMilitary" data-category="military">
+<h4 style="color: var(--cat-military);">⚔️ Воєнно-політичні</h4>
+</div>
+<div class="drop-zone" id="s2ZoneEco" data-category="eco">
+<h4 style="color: var(--cat-eco);">🌱 Екологічні</h4>
+</div>
+<div class="drop-zone" id="s2ZoneTech" data-category="tech">
+<h4 style="color: var(--cat-tech);">⚙️ Техногенні</h4>
+</div>
+<div class="drop-zone" id="s2ZoneSocial" data-category="social">
+<h4 style="color: var(--cat-social);">🏥 Соціально-медичні</h4>
+</div>
+</div>
+</div>
+<div id="s2Task1Feedback" class="feedback" style="display:none;"></div>
+<div class="navigation">
+<button class="btn btn-secondary" onclick="showS2('s2Theory')">← Назад</button>
+<button class="btn btn-primary" onclick="checkS2Task1()">✓ Перевірити</button>
+<button class="btn btn-warning" onclick="retryS2Task1()">🔄 Спробувати ще раз</button>
+<button class="btn btn-success" onclick="showS2('s2Task2')">Далі: Завдання 2 →</button>
+</div>
+</section>
+
+<section class="card hidden" id="s2Task2">
+<h2>📋 Завдання 2. Наслідки глобальних загроз</h2>
+<div class="feedback feedback-warning mb-24">
+<strong>📌 Інструкція:</strong> Натисни на кожну картку, щоб побачити наслідки для держави та людини. Відкрий усі 4!
+</div>
+<div class="infographic-grid" id="s2InfographicGrid">
+<div class="infographic-card" tabindex="0" role="button" onclick="revealInfographicCard(this)">
+<div class="infographic-icon">⚔️</div>
+<div class="infographic-title" style="color: var(--cat-military);">Воєнно-політичні</div>
+<div class="infographic-example">
+<strong>Для держави:</strong> загроза суверенітету, економічні втрати<br>
+<strong>Для людини:</strong> втрата дому, безпеки, близьких
+</div>
+</div>
+<div class="infographic-card" tabindex="0" role="button" onclick="revealInfographicCard(this)">
+<div class="infographic-icon">🌱</div>
+<div class="infographic-title" style="color: var(--cat-eco);">Екологічні</div>
+<div class="infographic-example">
+<strong>Для держави:</strong> втрата ресурсів, стихійні лиха<br>
+<strong>Для людини:</strong> проблеми зі здоров'ям, міграція
+</div>
+</div>
+<div class="infographic-card" tabindex="0" role="button" onclick="revealInfographicCard(this)">
+<div class="infographic-icon">⚙️</div>
+<div class="infographic-title" style="color: var(--cat-tech);">Техногенні</div>
+<div class="infographic-example">
+<strong>Для держави:</strong> руйнування інфраструктури<br>
+<strong>Для людини:</strong> загроза життю, втрата даних
+</div>
+</div>
+<div class="infographic-card" tabindex="0" role="button" onclick="revealInfographicCard(this)">
+<div class="infographic-icon">🏥</div>
+<div class="infographic-title" style="color: var(--cat-social);">Соціально-медичні</div>
+<div class="infographic-example">
+<strong>Для держави:</strong> навантаження на систему охорони здоров'я<br>
+<strong>Для людини:</strong> хвороби, стрес, втрата роботи
+</div>
+</div>
+</div>
+<div id="s2Task2Feedback" class="feedback" style="display:none;"></div>
+<div class="navigation">
+<button class="btn btn-secondary" onclick="showS2('s2Task1')">← Назад</button>
+<button class="btn btn-primary" onclick="checkS2Task2()">✓ Перевірити</button>
+<button class="btn btn-warning" onclick="retryS2Task2()">🔄 Спробувати ще раз</button>
+<button class="btn btn-success" onclick="showS2('s2Task3')">Далі: Завдання 3 →</button>
+</div>
+</section>
+
+<section class="card hidden" id="s2Task3">
+<h2>📋 Завдання 3. Побудуй ланцюг наслідків</h2>
+<div class="feedback feedback-warning mb-24">
+<strong>📌 Ситуація:</strong> Після тривалих злив рівень води в річках різко підвищився. Вода підтопила дороги, будинки й поля в кількох громадах.
+</div>
+<p class="mb-16"><strong>🔗 Побудуй ланцюг наслідків:</strong></p>
+<div class="chain-builder" id="s2Chain">
+<div class="chain-step">
+<div class="chain-step-number">1</div>
+<div>Сильні зливи</div>
+</div>
+<div class="chain-step-arrow">↓</div>
+<div class="chain-step">
+<div class="chain-step-number">2</div>
+<select id="chain2">
+<option value="">Обери наступний наслідок...</option>
+<option value="1">Підняття рівня річок</option>
+<option value="2">Пошкодження електромереж</option>
+<option value="3">Евакуація людей</option>
+</select>
+</div>
+<div class="chain-step-arrow">↓</div>
+<div class="chain-step">
+<div class="chain-step-number">3</div>
+<select id="chain3">
+<option value="">Обери наступний наслідок...</option>
+<option value="1">Підтоплення доріг і будинків</option>
+<option value="2">Поширення фейків</option>
+<option value="3">Зростання цін</option>
+</select>
+</div>
+<div class="chain-step-arrow">↓</div>
+<div class="chain-step">
+<div class="chain-step-number">4</div>
+<select id="chain4">
+<option value="">Обери наступний наслідок...</option>
+<option value="1">Ускладнення руху транспорту</option>
+<option value="2">Покращення екології</option>
+<option value="3">Збільшення туристів</option>
+</select>
+</div>
+</div>
+<p class="mt-24 mb-16"><strong>❓ Обери три безпечні дії для мешканців:</strong> <em>(обери всі правильні)</em></p>
+<div class="task-options" id="s2Task3Options">
+<div class="option" data-correct="true" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text"><div class="option-label">Слухати офіційні повідомлення</div></div>
+</div>
+<div class="option" data-correct="true" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text"><div class="option-label">Бути готовим до евакуації</div></div>
+</div>
+<div class="option" data-correct="false" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text">
+<div class="option-label">Ігнорувати попередження</div>
+<div class="option-explanation">Небезпечно!</div>
+</div>
+</div>
+<div class="option" data-correct="true" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text"><div class="option-label">Допомогти літнім сусідам</div></div>
+</div>
+<div class="option" data-correct="false" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text">
+<div class="option-label">Поширювати паніку</div>
+<div class="option-explanation">Це лише погіршить ситуацію!</div>
+</div>
+</div>
+</div>
+<div id="s2Task3Feedback" class="feedback" style="display:none;"></div>
+<div class="navigation">
+<button class="btn btn-secondary" onclick="showS2('s2Task2')">← Назад</button>
+<button class="btn btn-primary" onclick="checkS2Task3()">✓ Перевірити</button>
+<button class="btn btn-warning" onclick="retryS2Task3()">🔄 Спробувати ще раз</button>
+<button class="btn btn-success" onclick="showS2('s2Task4')">Далі: Завдання 4 →</button>
+</div>
+</section>
+
+<section class="card hidden" id="s2Task4">
+<h2>📋 Завдання 4. Знайди зв'язки між загрозами</h2>
+<div class="feedback feedback-warning mb-24">
+<strong>📌 Інструкція:</strong> Як одна глобальна проблема впливає на інші? Обери правильні зв'язки.
+</div>
+<div class="category-block">
+<div class="category-title">🌡️ Зміна клімату призводить до:</div>
+<div class="category-options">
+<div class="category-option" data-correct="true" onclick="selectCategoryOption(this)">💧 Дефіциту питної води</div>
+<div class="category-option" data-correct="true" onclick="selectCategoryOption(this)">🚶 Міграційних криз</div>
+<div class="category-option" data-correct="false" onclick="selectCategoryOption(this)">💣 Збройних конфліктів</div>
+<div class="category-option" data-correct="true" onclick="selectCategoryOption(this)">🦠 Поширення епідемій</div>
+</div>
+</div>
+<div class="category-block">
+<div class="category-title">💻 Кібератаки можуть спричинити:</div>
+<div class="category-options">
+<div class="category-option" data-correct="true" onclick="selectCategoryOption(this)">🔧 Технічні збої</div>
+<div class="category-option" data-correct="true" onclick="selectCategoryOption(this)">🧠 Стрес у населення</div>
+<div class="category-option" data-correct="false" onclick="selectCategoryOption(this)">🌱 Опустелювання</div>
+<div class="category-option" data-correct="true" onclick="selectCategoryOption(this)">⚔️ Загрозу національній безпеці</div>
+</div>
+</div>
+<div id="s2Task4Feedback" class="feedback" style="display:none;"></div>
+<div class="navigation">
+<button class="btn btn-secondary" onclick="showS2('s2Task3')">← Назад</button>
+<button class="btn btn-primary" onclick="checkS2Task4()">✓ Перевірити</button>
+<button class="btn btn-warning" onclick="retryS2Task4()">🔄 Спробувати ще раз</button>
+<button class="btn btn-success" onclick="goToStep(3)">Далі: Крок 3 →</button>
+</div>
+</section>
+</main>
+
+<!-- ========== КРОК 3 ========== -->
+<main class="container hidden" id="step3Page">
+<div class="step-header">
+<div class="step-header-top">
+<h2 class="step-title">🤝 Крок 3. Міжнародне співробітництво</h2>
+<span class="step-badge">3 завдання</span>
+</div>
+<div class="progress-dots">
+<div class="progress-dot completed"></div>
+<div class="progress-dot completed"></div>
+<div class="progress-dot active"></div>
+<div class="progress-dot"></div>
+<div class="progress-dot"></div>
+<div class="progress-dot"></div>
+</div>
+</div>
+<section class="card" id="s3Theory">
+<h2>📖 Теоретичний блок</h2>
+<div class="info-blocks-row-3">
+<div class="info-block">
+<div class="info-block-header">
+<div class="info-block-icon">🕊️</div>
+<div class="info-block-title">Мир і безпека</div>
+</div>
+<ul class="info-block-list">
+<li><span class="list-icon">🤝</span><span>Переговори між державами</span></li>
+<li><span class="list-icon">🛡️</span><span>Миротворчі місії</span></li>
+<li><span class="list-icon">📦</span><span>Гуманітарна допомога</span></li>
+</ul>
+</div>
+<div class="info-block">
+<div class="info-block-header">
+<div class="info-block-icon">🏥</div>
+<div class="info-block-title">Охорона здоров'я</div>
+</div>
+<ul class="info-block-list">
+<li><span class="list-icon">🦠</span><span>Боротьба з епідеміями</span></li>
+<li><span class="list-icon">💉</span><span>Вакцинація</span></li>
+<li><span class="list-icon">📋</span><span>Медичні рекомендації</span></li>
+</ul>
+</div>
+<div class="info-block">
+<div class="info-block-header">
+<div class="info-block-icon">🌱</div>
+<div class="info-block-title">Екологічна безпека</div>
+</div>
+<ul class="info-block-list">
+<li><span class="list-icon">🌡️</span><span>Захист клімату</span></li>
+<li><span class="list-icon">💧</span><span>Охорона водних ресурсів</span></li>
+<li><span class="list-icon">🔄</span><span>Відновлення після лих</span></li>
+</ul>
+</div>
+</div>
+<div class="info-blocks-row">
+<div class="info-block">
+<div class="info-block-header">
+<div class="info-block-icon">💻</div>
+<div class="info-block-title">Кібербезпека</div>
+</div>
+<ul class="info-block-list">
+<li><span class="list-icon">🔒</span><span>Захист інформації</span></li>
+<li><span class="list-icon">🛡️</span><span>Протидія кібератакам</span></li>
+<li><span class="list-icon">🚫</span><span>Боротьба з фейками</span></li>
+</ul>
+</div>
+<div class="info-block">
+<div class="info-block-header">
+<div class="info-block-icon">🤲</div>
+<div class="info-block-title">Гуманітарна підтримка</div>
+</div>
+<ul class="info-block-list">
+<li><span class="list-icon">🏠</span><span>Допомога переселенцям</span></li>
+<li><span class="list-icon">👶</span><span>Захист дітей</span></li>
+<li><span class="list-icon">🍞</span><span>Забезпечення їжею, водою, ліками</span></li>
+</ul>
+</div>
+</div>
+<div class="tip-card-inline">
+<span class="tip-card-icon">💡</span>
+<div><strong>Пам'ятай:</strong> Міжнародне співробітництво допомагає не лише реагувати на небезпеки, а й запобігати їм.</div>
+</div>
+<div class="navigation">
+<button class="btn btn-secondary" onclick="goToMainPage()">← До змісту</button>
+<button class="btn btn-primary" onclick="showS3('s3Task1')">Далі: Завдання 1 →</button>
+</div>
+</section>
+
+<section class="card hidden" id="s3Task1">
+<h2>📋 Завдання 1. 3 кити міжнародного співробітництва</h2>
+<div class="feedback feedback-warning mb-24">
+<strong>📌 Інструкція:</strong> Натисни на кожну картку, щоб побачити приклади. Відкрий усі 3!
+</div>
+<div class="infographic-grid" id="s3InfographicGrid" style="grid-template-columns: repeat(3, 1fr);">
+<div class="infographic-card" tabindex="0" role="button" onclick="revealInfographicCard(this)">
+<div class="infographic-icon">🛡️</div>
+<div class="infographic-title">Запобігання</div>
+<div class="infographic-example">
+Переговори, міжнародні угоди, превентивні місії, обмін інформацією про загрози
+</div>
+</div>
+<div class="infographic-card" tabindex="0" role="button" onclick="revealInfographicCard(this)">
+<div class="infographic-icon">🚨</div>
+<div class="infographic-title">Реагування</div>
+<div class="infographic-example">
+Гуманітарна допомога, миротворчі місії, медична підтримка, евакуація
+</div>
+</div>
+<div class="infographic-card" tabindex="0" role="button" onclick="revealInfographicCard(this)">
+<div class="infographic-icon">🔄</div>
+<div class="infographic-title">Відновлення</div>
+<div class="infographic-example">
+Відбудова інфраструктури, психологічна підтримка, економічна допомога
+</div>
+</div>
+</div>
+<div id="s3Task1Feedback" class="feedback" style="display:none;"></div>
+<div class="navigation">
+<button class="btn btn-secondary" onclick="showS3('s3Theory')">← Назад</button>
+<button class="btn btn-primary" onclick="checkS3Task1()">✓ Перевірити</button>
+<button class="btn btn-warning" onclick="retryS3Task1()">🔄 Спробувати ще раз</button>
+<button class="btn btn-success" onclick="showS3('s3Task2')">Далі: Завдання 2 →</button>
+</div>
+</section>
+
+<section class="card hidden" id="s3Task2">
+<h2>📋 Завдання 2. Хто допомагає під час евакуації?</h2>
+<div class="feedback feedback-warning mb-24">
+<strong>📌 Ситуація:</strong> На початку повномасштабної війни багато людей були змушені евакуюватися з небезпечних територій. Родини з дітьми, літні люди та люди з інвалідністю виїжджали евакуаційними поїздами до безпечніших регіонів.
+</div>
+<p class="mb-16"><strong>Хто допомагав людям?</strong> <em>(обери всі правильні)</em></p>
+<div class="task-options" id="s3Task2Options">
+<div class="option" data-correct="true" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text"><div class="option-label">Держава (організація евакуаційних поїздів)</div></div>
+</div>
+<div class="option" data-correct="true" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text"><div class="option-label">Міжнародні організації (надання ресурсів)</div></div>
+</div>
+<div class="option" data-correct="true" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text"><div class="option-label">Волонтери (зустріч на вокзалах)</div></div>
+</div>
+<div class="option" data-correct="true" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text"><div class="option-label">Місцеві громади (тимчасове житло)</div></div>
+</div>
+<div class="option" data-correct="true" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text"><div class="option-label">Медики та психологи (підтримка)</div></div>
+</div>
+</div>
+<div id="s3Task2Feedback" class="feedback" style="display:none;"></div>
+<div class="navigation">
+<button class="btn btn-secondary" onclick="showS3('s3Task1')">← Назад</button>
+<button class="btn btn-primary" onclick="checkS3Task2()">✓ Перевірити</button>
+<button class="btn btn-warning" onclick="retryS3Task2()">🔄 Спробувати ще раз</button>
+<button class="btn btn-success" onclick="showS3('s3Task3')">Далі: Завдання 3 →</button>
+</div>
+</section>
+
+<section class="card hidden" id="s3Task3">
+<h2>📋 Завдання 3. Мініквест «Міжнародна допомога»</h2>
+<div class="feedback feedback-warning mb-24">
+<strong>📌 Інструкція:</strong> Для кожної ситуації обери найкращий варіант міжнародного співробітництва.
+</div>
+<div class="category-block">
+<div class="category-title">🦠 Ситуація 1: У світі поширюється нова епідемія</div>
+<div class="category-options">
+<div class="category-option" data-correct="false" onclick="selectCategoryOption(this)">Кожна країна діє самостійно</div>
+<div class="category-option" data-correct="true" onclick="selectCategoryOption(this)">Країни обмінюються досвідом та вакцинами</div>
+<div class="category-option" data-correct="false" onclick="selectCategoryOption(this)">Закрити кордони назавжди</div>
+</div>
+</div>
+<div class="category-block">
+<div class="category-title">🌡️ Ситуація 2: Кліматична криза загрожує малім острівним державам</div>
+<div class="category-options">
+<div class="category-option" data-correct="false" onclick="selectCategoryOption(this)">Це проблема лише цих країн</div>
+<div class="category-option" data-correct="true" onclick="selectCategoryOption(this)">Міжнародна спільнота розробляє спільний план дій</div>
+<div class="category-option" data-correct="false" onclick="selectCategoryOption(this)">Ігнорувати проблему</div>
+</div>
+</div>
+<div class="category-block">
+<div class="category-title">💻 Ситуація 3: Масштабна кібератака на банки різних країн</div>
+<div class="category-options">
+<div class="category-option" data-correct="false" onclick="selectCategoryOption(this)">Кожна країна захищається окремо</div>
+<div class="category-option" data-correct="false" onclick="selectCategoryOption(this)">Вимкнути весь інтернет</div>
+<div class="category-option" data-correct="true" onclick="selectCategoryOption(this)">Країни об'єднують кіберфахівців для протидії</div>
+</div>
+</div>
+<div id="s3Task3Feedback" class="feedback" style="display:none;"></div>
+<div class="navigation">
+<button class="btn btn-secondary" onclick="showS3('s3Task2')">← Назад</button>
+<button class="btn btn-primary" onclick="checkS3Task3()">✓ Перевірити</button>
+<button class="btn btn-warning" onclick="retryS3Task3()">🔄 Спробувати ще раз</button>
+<button class="btn btn-success" onclick="goToStep(4)">Далі: Крок 4 →</button>
+</div>
+</section>
+</main>
+
+<!-- ========== КРОК 4 ========== -->
+<main class="container hidden" id="step4Page">
+<div class="step-header">
+<div class="step-header-top">
+<h2 class="step-title">🛡️ Крок 4. Національна і громадська безпека</h2>
+<span class="step-badge">4 завдання</span>
+</div>
+<div class="progress-dots">
+<div class="progress-dot completed"></div>
+<div class="progress-dot completed"></div>
+<div class="progress-dot completed"></div>
+<div class="progress-dot active"></div>
+<div class="progress-dot"></div>
+<div class="progress-dot"></div>
+</div>
+</div>
+<section class="card" id="s4Theory">
+<h2>📖 Теоретичний блок</h2>
+<h3 style="text-align: center; margin-bottom: 16px;">🏛️ Піраміда безпеки</h3>
+<p style="text-align: center; color: var(--text-muted); margin-bottom: 24px;">Натискай на кожен рівень, щоб дізнатися більше</p>
+<div class="pyramid-container">
+<div class="pyramid-level level-1" onclick="togglePyramid(1)">
+<span class="pyramid-icon">🏛️</span>
+<span>Держава</span>
+</div>
+<div class="pyramid-level level-2" onclick="togglePyramid(2)">
+<span class="pyramid-icon">🛡️</span>
+<span>Служби безпеки</span>
+</div>
+<div class="pyramid-level level-3" onclick="togglePyramid(3)">
+<span class="pyramid-icon">🏘️</span>
+<span>Громади</span>
+</div>
+<div class="pyramid-level level-4" onclick="togglePyramid(4)">
+<span class="pyramid-icon">👤</span>
+<span>Громадяни</span>
+</div>
+</div>
+<div class="pyramid-details" id="pyramid1">
+<strong>🏛️ Держава:</strong>
+<ul style="margin-top: 8px; padding-left: 20px;">
+<li>Ухвалює закони</li>
+<li>Координує роботу служб</li>
+<li>Забезпечує оборону й захист населення</li>
+</ul>
+</div>
+<div class="pyramid-details" id="pyramid2">
+<strong>🛡️ Служби безпеки й захисту:</strong>
+<ul style="margin-top: 8px; padding-left: 20px;">
+<li>Сили оборони України</li>
+<li>ДСНС (рятувальники)</li>
+<li>Національна поліція</li>
+<li>Медичні служби</li>
+<li>Кіберфахівці</li>
+</ul>
+</div>
+<div class="pyramid-details" id="pyramid3">
+<strong>🏘️ Громади:</strong>
+<ul style="margin-top: 8px; padding-left: 20px;">
+<li>Організовують допомогу</li>
+<li>Підтримують людей у кризових ситуаціях</li>
+<li>Поширюють офіційну інформацію</li>
+</ul>
+</div>
+<div class="pyramid-details" id="pyramid4">
+<strong>👤 Громадяни:</strong>
+<ul style="margin-top: 8px; padding-left: 20px;">
+<li>Дотримуються правил безпеки</li>
+<li>Перевіряють інформацію</li>
+<li>Не поширюють фейки</li>
+<li>Діють відповідально</li>
+</ul>
+</div>
+<div class="info-blocks-row mt-24">
+<div class="info-block">
+<div class="info-block-header">
+<div class="info-block-icon">🚗</div>
+<div class="info-block-title">Безпека дорожнього руху</div>
+</div>
+<ul class="info-block-list">
+<li><span class="list-icon">🚦</span><span>Дотримання ПДР</span></li>
+<li><span class="list-icon">👀</span><span>Уважність на дорозі</span></li>
+<li><span class="list-icon">🚌</span><span>Безпечне користування транспортом</span></li>
+</ul>
+</div>
+<div class="info-block">
+<div class="info-block-header">
+<div class="info-block-icon">👥</div>
+<div class="info-block-title">Поведінка в соціумі</div>
+</div>
+<ul class="info-block-list">
+<li><span class="list-icon">🤝</span><span>Повага до інших</span></li>
+<li><span class="list-icon">📏</span><span>Дотримання правил поведінки</span></li>
+<li><span class="list-icon">🆘</span><span>Допомога людям у небезпеці</span></li>
+</ul>
+</div>
+</div>
+<div class="info-blocks-row">
+<div class="info-block">
+<div class="info-block-header">
+<div class="info-block-icon">🏘️</div>
+<div class="info-block-title">Громадська участь</div>
+</div>
+<ul class="info-block-list">
+<li><span class="list-icon">🤝</span><span>Участь у житті громади</span></li>
+<li><span class="list-icon">🌳</span><span>Підтримка безпечного середовища</span></li>
+<li><span class="list-icon">💪</span><span>Співпраця та взаємодопомога</span></li>
+</ul>
+</div>
+<div class="info-block">
+<div class="info-block-header">
+<div class="info-block-icon">💻</div>
+<div class="info-block-title">Цифрова безпека</div>
+</div>
+<ul class="info-block-list">
+<li><span class="list-icon">🔒</span><span>Захист особистих даних</span></li>
+<li><span class="list-icon">✅</span><span>Перевірка інформації</span></li>
+<li><span class="list-icon">🚫</span><span>Протидія фейкам</span></li>
+</ul>
+</div>
+</div>
+<div class="tip-card-inline">
+<span class="tip-card-icon">💡</span>
+<div><strong>Пам'ятай:</strong> Безпека країни залежить від співпраці держави, громад і громадян.</div>
+</div>
+<div class="navigation">
+<button class="btn btn-secondary" onclick="goToMainPage()">← До змісту</button>
+<button class="btn btn-primary" onclick="showS4('s4Task1')">Далі: Завдання 1 →</button>
+</div>
+</section>
+
+<section class="card hidden" id="s4Task1">
+<h2>📋 Завдання 1. Розподіли дії за рівнями безпеки</h2>
+<div class="feedback feedback-warning mb-24">
+<strong>📌 Інструкція:</strong> Перетягни дії у відповідний рівень піраміди безпеки.
+</div>
+<div class="drag-container">
+<div class="drag-source">
+<h4>📦 Дії:</h4>
+<div id="s4DragItems">
+<div class="drag-item" draggable="true" data-category="state">🏛️ Ухвалює закони</div>
+<div class="drag-item" draggable="true" data-category="services">🛡️ Гасить пожежі</div>
+<div class="drag-item" draggable="true" data-category="community">🏘️ Організовує допомогу</div>
+<div class="drag-item" draggable="true" data-category="citizen">👤 Перевіряє інформацію</div>
+<div class="drag-item" draggable="true" data-category="state">🏛️ Забезпечує оборону</div>
+<div class="drag-item" draggable="true" data-category="services">🚓 Патрулює вулиці</div>
+<div class="drag-item" draggable="true" data-category="community">🏘️ Поширює офіційну інформацію</div>
+<div class="drag-item" draggable="true" data-category="citizen">👤 Дотримується ПДР</div>
+</div>
+</div>
+<div class="drag-target">
+<h4>🔢 Розподіли:</h4>
+<div class="drop-zone" id="s4ZoneState" data-category="state">
+<h4>🏛️ Держава</h4>
+</div>
+<div class="drop-zone" id="s4ZoneServices" data-category="services">
+<h4>🛡️ Служби</h4>
+</div>
+<div class="drop-zone" id="s4ZoneCommunity" data-category="community">
+<h4>🏘️ Громади</h4>
+</div>
+<div class="drop-zone" id="s4ZoneCitizen" data-category="citizen">
+<h4>👤 Громадяни</h4>
+</div>
+</div>
+</div>
+<div id="s4Task1Feedback" class="feedback" style="display:none;"></div>
+<div class="navigation">
+<button class="btn btn-secondary" onclick="showS4('s4Theory')">← Назад</button>
+<button class="btn btn-primary" onclick="checkS4Task1()">✓ Перевірити</button>
+<button class="btn btn-warning" onclick="retryS4Task1()">🔄 Спробувати ще раз</button>
+<button class="btn btn-success" onclick="showS4('s4Task2')">Далі: Завдання 2 →</button>
+</div>
+</section>
+
+<section class="card hidden" id="s4Task2">
+<h2>📋 Завдання 2. Ситуація з пошкодженим мостом</h2>
+<div class="feedback feedback-warning mb-24">
+<strong>📌 Ситуація:</strong> Після обстрілу в громаді було пошкоджено міст. Через це шкільний автобус, швидка допомога й машини з продуктами не можуть швидко дістатися до кількох сіл. Місцева влада організовує тимчасовий об'їзд і повідомляє про проблему державні служби. Жителі громади допомагають літнім людям дістатися до пунктів видачі допомоги та підтримують одне одного.
+</div>
+<p class="mb-16"><strong>Хто і як допомагає?</strong> <em>(обери всі правильні)</em></p>
+<div class="task-options" id="s4Task2Options">
+<div class="option" data-correct="true" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text"><div class="option-label">Місцева влада організовує тимчасовий об'їзд</div></div>
+</div>
+<div class="option" data-correct="true" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text"><div class="option-label">Державні служби отримують інформацію для вирішення</div></div>
+</div>
+<div class="option" data-correct="true" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text"><div class="option-label">Жителі громади допомагають літнім людям</div></div>
+</div>
+<div class="option" data-correct="false" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text">
+<div class="option-label">Кожен діє самостійно</div>
+<div class="option-explanation">❌ Спільні дії ефективніші!</div>
+</div>
+</div>
+<div class="option" data-correct="true" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text"><div class="option-label">Громада підтримує одне одного</div></div>
+</div>
+</div>
+<div id="s4Task2Feedback" class="feedback" style="display:none;"></div>
+<div class="navigation">
+<button class="btn btn-secondary" onclick="showS4('s4Task1')">← Назад</button>
+<button class="btn btn-primary" onclick="checkS4Task2()">✓ Перевірити</button>
+<button class="btn btn-warning" onclick="retryS4Task2()">🔄 Спробувати ще раз</button>
+<button class="btn btn-success" onclick="showS4('s4Task3')">Далі: Завдання 3 →</button>
+</div>
+</section>
+
+<section class="card hidden" id="s4Task3">
+<h2>📋 Завдання 3. Чек-лист відповідального громадянина</h2>
+<div class="feedback feedback-warning mb-24">
+<strong>📌 Інструкція:</strong> Відміть усі дії, які робить відповідальний громадянин.
+</div>
+<div class="checklist" id="s4Checklist">
+<div class="checklist-item" onclick="toggleChecklist(this)">
+<div class="checklist-icon">✓</div>
+<div class="checklist-text">Дотримуюся правил дорожнього руху</div>
+<div class="checklist-emoji">🚦</div>
+</div>
+<div class="checklist-item" onclick="toggleChecklist(this)">
+<div class="checklist-icon">✓</div>
+<div class="checklist-text">Переходжу дорогу лише у безпечних місцях</div>
+<div class="checklist-emoji">🚶</div>
+</div>
+<div class="checklist-item" onclick="toggleChecklist(this)">
+<div class="checklist-icon">✓</div>
+<div class="checklist-text">Не поширюю неперевірену інформацію</div>
+<div class="checklist-emoji">📱</div>
+</div>
+<div class="checklist-item" onclick="toggleChecklist(this)">
+<div class="checklist-icon">✓</div>
+<div class="checklist-text">Знаю, як діяти під час повітряної тривоги</div>
+<div class="checklist-emoji">🚨</div>
+</div>
+<div class="checklist-item" onclick="toggleChecklist(this)">
+<div class="checklist-icon">✓</div>
+<div class="checklist-text">Поважаю права та безпеку інших людей</div>
+<div class="checklist-emoji">🤝</div>
+</div>
+<div class="checklist-item" onclick="toggleChecklist(this)">
+<div class="checklist-icon">✓</div>
+<div class="checklist-text">Допомагаю людям у разі потреби</div>
+<div class="checklist-emoji">🆘</div>
+</div>
+<div class="checklist-item" onclick="toggleChecklist(this)">
+<div class="checklist-icon">✓</div>
+<div class="checklist-text">Дотримуюся правил поведінки в громадських місцях</div>
+<div class="checklist-emoji">🏛️</div>
+</div>
+<div class="checklist-item" onclick="toggleChecklist(this)">
+<div class="checklist-icon">✓</div>
+<div class="checklist-text">Відповідально поводжуся в інтернеті</div>
+<div class="checklist-emoji">💻</div>
+</div>
+<div class="checklist-item" onclick="toggleChecklist(this)">
+<div class="checklist-icon">✓</div>
+<div class="checklist-text">Не створюю паніку в небезпечних ситуаціях</div>
+<div class="checklist-emoji">🧘</div>
+</div>
+<div class="checklist-item" onclick="toggleChecklist(this)">
+<div class="checklist-icon">✓</div>
+<div class="checklist-text">Знаю номери екстрених служб</div>
+<div class="checklist-emoji">📞</div>
+</div>
+</div>
+<div class="checklist-counter" id="s4ChecklistCounter">Відмічено: <strong>0</strong> / 10</div>
+<div id="s4Task3Feedback" class="feedback" style="display:none;"></div>
+<div class="navigation">
+<button class="btn btn-secondary" onclick="showS4('s4Task2')">← Назад</button>
+<button class="btn btn-primary" onclick="checkS4Task3()">✓ Перевірити</button>
+<button class="btn btn-warning" onclick="retryS4Task3()">🔄 Спробувати ще раз</button>
+<button class="btn btn-success" onclick="showS4('s4Task4')">Далі: Завдання 4 →</button>
+</div>
+</section>
+
+<section class="card hidden" id="s4Task4">
+<h2>📋 Завдання 4. Знайди зайве в кожній сфері</h2>
+<div class="feedback feedback-warning mb-24">
+<strong>📌 Інструкція:</strong> У кожному рядку один елемент не належить до цієї сфери громадської безпеки.
+</div>
+<div class="category-block">
+<div class="category-title">🚗 Безпека дорожнього руху — знайди зайве:</div>
+<div class="category-options">
+<div class="category-option" data-correct="false" onclick="selectCategoryOption(this)">Дотримання ПДР</div>
+<div class="category-option" data-correct="false" onclick="selectCategoryOption(this)">Уважність на дорозі</div>
+<div class="category-option" data-correct="true" onclick="selectCategoryOption(this)">Поширення фейків</div>
+<div class="category-option" data-correct="false" onclick="selectCategoryOption(this)">Безпечне користування транспортом</div>
+</div>
+</div>
+<div class="category-block">
+<div class="category-title">💻 Цифрова безпека — знайди зайве:</div>
+<div class="category-options">
+<div class="category-option" data-correct="false" onclick="selectCategoryOption(this)">Захист особистих даних</div>
+<div class="category-option" data-correct="false" onclick="selectCategoryOption(this)">Перевірка інформації</div>
+<div class="category-option" data-correct="false" onclick="selectCategoryOption(this)">Протидія фейкам</div>
+<div class="category-option" data-correct="true" onclick="selectCategoryOption(this)">Ігнорування правил безпеки</div>
+</div>
+</div>
+<div class="category-block">
+<div class="category-title">🏘️ Громадська участь — знайди зайве:</div>
+<div class="category-options">
+<div class="category-option" data-correct="false" onclick="selectCategoryOption(this)">Участь у житті громади</div>
+<div class="category-option" data-correct="false" onclick="selectCategoryOption(this)">Підтримка безпечного середовища</div>
+<div class="category-option" data-correct="true" onclick="selectCategoryOption(this)">Ізоляція від громади</div>
+<div class="category-option" data-correct="false" onclick="selectCategoryOption(this)">Співпраця та взаємодопомога</div>
+</div>
+</div>
+<div id="s4Task4Feedback" class="feedback" style="display:none;"></div>
+<div class="navigation">
+<button class="btn btn-secondary" onclick="showS4('s4Task3')">← Назад</button>
+<button class="btn btn-primary" onclick="checkS4Task4()">✓ Перевірити</button>
+<button class="btn btn-warning" onclick="retryS4Task4()">🔄 Спробувати ще раз</button>
+<button class="btn btn-success" onclick="goToStep(5)">Далі: Крок 5 →</button>
+</div>
+</section>
+</main>
+
+<!-- ========== КРОК 5 ========== -->
+<main class="container hidden" id="step5Page">
+<div class="step-header">
+<div class="step-header-top">
+<h2 class="step-title">🔗 Крок 5. Взаємозв'язок особистої та громадської безпеки</h2>
+<span class="step-badge">4 завдання</span>
+</div>
+<div class="progress-dots">
+<div class="progress-dot completed"></div>
+<div class="progress-dot completed"></div>
+<div class="progress-dot completed"></div>
+<div class="progress-dot completed"></div>
+<div class="progress-dot active"></div>
+<div class="progress-dot"></div>
+</div>
+</div>
+<section class="card" id="s5Theory">
+<h2>📖 Теоретичний блок</h2>
+<h3 style="text-align: center; margin-bottom: 16px;">🔗 Як моя поведінка впливає на інших?</h3>
+<p style="text-align: center; color: var(--text-muted); margin-bottom: 24px;">Натискай на картки, щоб побачити зв'язки</p>
+<div class="interactive-cards">
+<div class="interactive-card" tabindex="0" role="button" onclick="toggleCard(this)">
+<div class="card-front">
+<div class="card-icon">🚗</div>
+<div class="card-title">Дорога</div>
+</div>
+<div class="card-content">
+<p><strong>Моя дія:</strong> Я переходжу дорогу за правилами, використовую флікери</p>
+<p><strong>Захист громади:</strong> Освітлені переходи, світлофори й тротуари зменшують ризик аварій</p>
+</div>
+</div>
+<div class="interactive-card" tabindex="0" role="button" onclick="toggleCard(this)">
+<div class="card-front">
+<div class="card-icon">💻</div>
+<div class="card-title">Цифровий простір</div>
+</div>
+<div class="card-content">
+<p><strong>Моя дія:</strong> Я не поширюю фейки й підозрілі посилання</p>
+<p><strong>Захист громади:</strong> Офіційні канали, кіберзахист і перевірена інформація захищають від паніки та шахрайства</p>
+</div>
+</div>
+<div class="interactive-card" tabindex="0" role="button" onclick="toggleCard(this)">
+<div class="card-front">
+<div class="card-icon">🏫</div>
+<div class="card-title">Школа, громадські місця</div>
+</div>
+<div class="card-content">
+<p><strong>Моя дія:</strong> Я знаю правила евакуації й не створюю паніки</p>
+<p><strong>Захист громади:</strong> Укриття, план евакуації та відповідальні дорослі допомагають діяти безпечно</p>
+</div>
+</div>
+<div class="interactive-card" tabindex="0" role="button" onclick="toggleCard(this)">
+<div class="card-front">
+<div class="card-icon">🚨</div>
+<div class="card-title">Надзвичайні ситуації</div>
+</div>
+<div class="card-content">
+<p><strong>Моя дія:</strong> Я слухаю офіційні повідомлення й допомагаю тим, хто поруч</p>
+<p><strong>Захист громади:</strong> Робота служб, пунктів допомоги й оповіщення допомагає швидше отримати підтримку</p>
+</div>
+</div>
+<div class="interactive-card" tabindex="0" role="button" onclick="toggleCard(this)">
+<div class="card-front">
+<div class="card-icon">🤝</div>
+<div class="card-title">Соціальна сфера</div>
+</div>
+<div class="card-content">
+<p><strong>Моя дія:</strong> Я поважаю права інших і не підтримую насильство</p>
+<p><strong>Захист громади:</strong> Безпечне середовище, правила й підтримка захищають від булінгу та дискримінації</p>
+</div>
+</div>
+</div>
+<div class="tip-card-inline">
+<span class="tip-card-icon">💡</span>
+<div><strong>Пам'ятай:</strong> Безпека суспільства починається з відповідальних дій кожної людини. Навіть невеликі правильні рішення можуть допомогти запобігти небезпеці та захистити інших.</div>
+</div>
+<div class="navigation">
+<button class="btn btn-secondary" onclick="goToMainPage()">← До змісту</button>
+<button class="btn btn-primary" onclick="showS5('s5Task1')">Далі: Завдання 1 →</button>
+</div>
+</section>
+
+<section class="card hidden" id="s5Task1">
+<h2>📋 Завдання 1. Ситуація з самокатами</h2>
+<div class="feedback feedback-warning mb-24">
+<strong>📌 Ситуація:</strong> На вузькому тротуарі біля школи кілька людей залишили електросамокати та велосипеди просто посеред проходу. Пішоходам доводиться обходити перешкоди майже по проїжджій частині.
+</div>
+<p class="mb-16"><strong>Які ризики виникають?</strong> <em>(обери всі правильні)</em></p>
+<div class="task-options" id="s5Task1Options">
+<div class="option" data-correct="true" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text"><div class="option-label">Пішоходи змушені виходити на проїжджу частину</div></div>
+</div>
+<div class="option" data-correct="true" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text"><div class="option-label">Незручності для людей з візочками та літніх</div></div>
+</div>
+<div class="option" data-correct="true" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text"><div class="option-label">Ризик ДТП через вихід на дорогу</div></div>
+</div>
+<div class="option" data-correct="false" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text">
+<div class="option-label">Це не проблема</div>
+<div class="option-explanation">❌ Це реальна загроза безпеці!</div>
+</div>
+</div>
+<div class="option" data-correct="true" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text"><div class="option-label">Проблеми для людей з порушеннями мобільності</div></div>
+</div>
+</div>
+<p class="mt-24 mb-16"><strong>Що мають зробити власники самокатів?</strong> <em>(обери всі правильні)</em></p>
+<div class="task-options" id="s5Task1Options2">
+<div class="option" data-correct="true" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text"><div class="option-label">Паркувати самокати у спеціальних місцях</div></div>
+</div>
+<div class="option" data-correct="true" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text"><div class="option-label">Не залишати перешкод на тротуарі</div></div>
+</div>
+<div class="option" data-correct="false" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text">
+<div class="option-label">Залишати де зручно</div>
+<div class="option-explanation">❌ Це створює загрозу іншим!</div>
+</div>
+</div>
+<div class="option" data-correct="true" onclick="toggleOption(this)" tabindex="0">
+<div class="option-checkbox"></div>
+<div class="option-text"><div class="option-label">Дбати про безпеку інших пішоходів</div></div>
+</div>
+</div>
+<div id="s5Task1Feedback" class="feedback" style="display:none;"></div>
+<div class="navigation">
+<button class="btn btn-secondary" onclick="showS5('s5Theory')">← Назад</button>
+<button class="btn btn-primary" onclick="checkS5Task1()">✓ Перевірити</button>
+<button class="btn btn-warning" onclick="retryS5Task1()">🔄 Спробувати ще раз</button>
+<button class="btn btn-success" onclick="showS5('s5Task2')">Далі: Завдання 2 →</button>
+</div>
+</section>
+
+<section class="card hidden" id="s5Task2">
+<h2>📋 Завдання 2. "Ефект метелика"</h2>
+<div class="feedback feedback-warning mb-24">
+<strong>📌 Інструкція:</strong> Як маленька дія однієї людини впливає на багатьох? Обери правильні наслідки.
+</div>
+<div class="category-block">
+<div class="category-title">🚦 Перейшов дорогу на червоне світло →</div>
+<div class="category-options">
+<div class="category-option" data-correct="true" onclick="selectCategoryOption(this)">Може статися аварія</div>
+<div class="category-option" data-correct="true" onclick="selectCategoryOption(this)">Постраждають інші люди</div>
+<div class="category-option" data-correct="false" onclick="selectCategoryOption(this)">Нічого не станеться</div>
+<div class="category-option" data-correct="true" onclick="selectCategoryOption(this)">Інші можуть наслідувати</div>
+</div>
+</div>
+<div class="category-block">
+<div class="category-title">✅ Перевірив інформацію перед поширенням →</div>
+<div class="category-options">
+<div class="category-option" data-correct="true" onclick="selectCategoryOption(this)">Не поширив фейк</div>
+<div class="category-option" data-correct="true" onclick="selectCategoryOption(this)">Уникнув паніки в громаді</div>
+<div class="category-option" data-correct="false" onclick="selectCategoryOption(this)">Втратив час дарма</div>
+<div class="category-option" data-correct="true" onclick="selectCategoryOption(this)">Захистив інших від шахрайства</div>
+</div>
+</div>
+<div class="category-block">
+<div class="category-title">🤝 Допоміг літній людині →</div>
+<div class="category-options">
+<div class="category-option" data-correct="true" onclick="selectCategoryOption(this)">Надихнув інших допомагати</div>
+<div class="category-option" data-correct="true" onclick="selectCategoryOption(this)">Зробив громаду безпечнішою</div>
+<div class="category-option" data-correct="false" onclick="selectCategoryOption(this)">Це нікого не стосується</div>
+<div class="category-option" data-correct="true" onclick="selectCategoryOption(this)">Покращив життя іншої людини</div>
+</div>
+</div>
+<div id="s5Task2Feedback" class="feedback" style="display:none;"></div>
+<div class="navigation">
+<button class="btn btn-secondary" onclick="showS5('s5Task1')">← Назад</button>
+<button class="btn btn-primary" onclick="checkS5Task2()">✓ Перевірити</button>
+<button class="btn btn-warning" onclick="retryS5Task2()">🔄 Спробувати ще раз</button>
+<button class="btn btn-success" onclick="showS5('s5Task3')">Далі: Завдання 3 →</button>
+</div>
+</section>
+
+<section class="card hidden" id="s5Task3">
+<h2>📋 Завдання 3. Побудуй безпечну громаду</h2>
+<div class="feedback feedback-warning mb-24">
+<strong>📌 Інструкція:</strong> Перетягни елементи у правильному порядку за пріоритетом важливості.
+</div>
+<div class="drag-container">
+<div class="drag-source">
+<h4>📦 Елементи:</h4>
+<div id="s5DragItems">
+<div class="drag-item" draggable="true" data-step="4">🤝 Взаємодопомога між жителями</div>
+<div class="drag-item" draggable="true" data-step="1">🚦 Освітлення вулиць і переходів</div>
+<div class="drag-item" draggable="true" data-step="3">📋 Чіткі правила безпеки</div>
+<div class="drag-item" draggable="true" data-step="2">🛡️ Робота служб безпеки</div>
+</div>
+</div>
+<div class="drag-target">
+<h4>🔢 Розмістіть за пріоритетом:</h4>
+<div id="s5DropZones">
+<div class="drop-zone" data-position="1">
+<div class="drop-zone-number">1</div>
+<div class="drop-zone-text">Перетягни сюди</div>
+</div>
+<div class="drop-zone" data-position="2">
+<div class="drop-zone-number">2</div>
+<div class="drop-zone-text">Перетягни сюди</div>
+</div>
+<div class="drop-zone" data-position="3">
+<div class="drop-zone-number">3</div>
+<div class="drop-zone-text">Перетягни сюди</div>
+</div>
+<div class="drop-zone" data-position="4">
+<div class="drop-zone-number">4</div>
+<div class="drop-zone-text">Перетягни сюди</div>
+</div>
+</div>
+</div>
+</div>
+<div id="s5Task3Feedback" class="feedback" style="display:none;"></div>
+<div class="navigation">
+<button class="btn btn-secondary" onclick="showS5('s5Task2')">← Назад</button>
+<button class="btn btn-primary" onclick="checkS5Task3()">✓ Перевірити</button>
+<button class="btn btn-warning" onclick="retryS5Task3()">🔄 Спробувати ще раз</button>
+<button class="btn btn-success" onclick="showS5('s5Task4')">Далі: Завдання 4 →</button>
+</div>
+</section>
+
+<section class="card hidden" id="s5Task4">
+<h2>📋 Завдання 4. Мініквест «Відповідальні дії»</h2>
+<div class="feedback feedback-warning mb-24">
+<strong>📌 Інструкція:</strong> Для кожної ситуації обери найвідповідальніше рішення.
+</div>
+<div class="category-block">
+<div class="category-title">💬 У чаті з'явилося підозріле повідомлення про "небезпеку"</div>
+<div class="category-options">
+<div class="category-option" data-correct="false" onclick="selectCategoryOption(this)">Поширити далі, щоб усі знали</div>
+<div class="category-option" data-correct="true" onclick="selectCategoryOption(this)">Перевірити в офіційних джерелах</div>
+<div class="category-option" data-correct="false" onclick="selectCategoryOption(this)">Проігнорувати</div>
+</div>
+</div>
+<div class="category-block">
+<div class="category-title">🚨 Почув сирену повітряної тривоги</div>
+<div class="category-options">
+<div class="category-option" data-correct="false" onclick="selectCategoryOption(this)">Продовжити свої справи</div>
+<div class="category-option" data-correct="true" onclick="selectCategoryOption(this)">Піти в укриття та допомогти іншим</div>
+<div class="category-option" data-correct="false" onclick="selectCategoryOption(this)">Зняти на відео для соцмереж</div>
+</div>
+</div>
+<div class="category-block">
+<div class="category-title">👵 Бачу, що літня людина загубилася</div>
+<div class="category-options">
+<div class="category-option" data-correct="false" onclick="selectCategoryOption(this)">Пройти повз</div>
+<div class="category-option" data-correct="true" onclick="selectCategoryOption(this)">Підійти та запитати, чи потрібна допомога</div>
+<div class="category-option" data-correct="false" onclick="selectCategoryOption(this)">Це не моя справа</div>
+</div>
+</div>
+<div id="s5Task4Feedback" class="feedback" style="display:none;"></div>
+<div class="navigation">
+<button class="btn btn-secondary" onclick="showS5('s5Task3')">← Назад</button>
+<button class="btn btn-primary" onclick="checkS5Task4()">✓ Перевірити</button>
+<button class="btn btn-warning" onclick="retryS5Task4()">🔄 Спробувати ще раз</button>
+<button class="btn btn-success" onclick="goToStep(6)">Завершити крок →</button>
+</div>
+</section>
+</main>
+
+<!-- ========== КРОК 6 ========== -->
+<main class="container hidden" id="step6Page">
+<div class="step6-header">
+<h2>🎉 Вітаємо! Ти завершив(ла) тренажер!</h2>
+<p>Час дізнатися свій рівень та підсумки навчання</p>
+</div>
+<div class="card">
+<h2>⭐ Оціни свої вміння</h2>
+<p style="margin-bottom: 20px; color: var(--text-muted);">Оціни, наскільки ти впевнений(а) у кожному з умінь:</p>
+<div class="skill-eval">
+<div class="skill-title">Я можу пояснити, як глобальні зміни впливають на безпеку людини</div>
+<div class="star-rating" data-skill="1">
+<span class="star" onclick="rate(1, 1)">★</span>
+<span class="star" onclick="rate(1, 2)">★</span>
+<span class="star" onclick="rate(1, 3)">★</span>
+<span class="star" onclick="rate(1, 4)">★</span>
+<span class="star" onclick="rate(1, 5)">★</span>
+</div>
+</div>
+<div class="skill-eval">
+<div class="skill-title">Я готовий(-а) відповідально діяти в умовах сучасних загроз</div>
+<div class="star-rating" data-skill="2">
+<span class="star" onclick="rate(2, 1)">★</span>
+<span class="star" onclick="rate(2, 2)">★</span>
+<span class="star" onclick="rate(2, 3)">★</span>
+<span class="star" onclick="rate(2, 4)">★</span>
+<span class="star" onclick="rate(2, 5)">★</span>
+</div>
+</div>
+<div class="skill-eval">
+<div class="skill-title">Я розумію взаємозв'язок між своєю поведінкою та безпекою громади</div>
+<div class="star-rating" data-skill="3">
+<span class="star" onclick="rate(3, 1)">★</span>
+<span class="star" onclick="rate(3, 2)">★</span>
+<span class="star" onclick="rate(3, 3)">★</span>
+<span class="star" onclick="rate(3, 4)">★</span>
+<span class="star" onclick="rate(3, 5)">★</span>
+</div>
+</div>
+</div>
+<div class="stats-grid">
+<div class="stat-card">
+<div class="stat-value" id="statTasks">0/17</div>
+<div class="stat-label">✅ Виконано завдань</div>
+</div>
+<div class="stat-card">
+<div class="stat-value" id="statCorrect">0</div>
+<div class="stat-label">🎯 Правильних відповідей</div>
+</div>
+<div class="stat-card">
+<div class="stat-value" id="statSteps">0/5</div>
+<div class="stat-label">📍 Кроків пройдено</div>
+</div>
+<div class="stat-card">
+<div class="stat-value" id="statAccuracy">0%</div>
+<div class="stat-label">🏅 Точність</div>
+</div>
+</div>
+<div class="progress-circle-container">
+<div class="progress-circle" id="progressCircle">
+<div class="progress-circle-inner">
+<div class="circle-percentage" id="circlePercentage">0%</div>
+<div class="circle-label">Загальний прогрес</div>
+</div>
+</div>
+</div>
+<div class="card">
+<h3 style="margin-bottom: 16px; text-align: center;">📋 Твій шлях: 5 кроків до майстерності</h3>
+<div class="steps-summary" id="stepsSummary"></div>
+</div>
+<div style="text-align: center;">
+<div class="level-badge" id="finalBadge">
+<div class="level-badge-icon">🌍</div>
+<div class="level-badge-text">
+<div class="level-badge-title" id="finalLevelTitle">Спостерігач</div>
+<div class="level-badge-desc" id="finalLevelDesc">☆☆☆☆☆</div>
+</div>
+</div>
+</div>
+<div class="tip-card">
+💡 <strong>Це лише початок!</strong><br>
+Глобальна безпека починається з тебе. Кожна твоя дія впливає на оточення. 🚀
+</div>
+<div class="navigation">
+<button class="btn btn-warning" onclick="resetProgress()">🔄 Пройти ще раз</button>
+<button class="btn btn-primary" onclick="goToMainPage()">🏠 На головну</button>
+</div>
+</main>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="progressModal" role="dialog" aria-modal="true" aria-labelledby="progressTitle">
+<div class="modal">
+<div class="modal-header">
+<h2 id="progressTitle">📊 Мій прогрес</h2>
+<button class="modal-close" onclick="closeModal('progressModal')">×</button>
+</div>
+<div class="text-center">
+<div style="font-size: 48px; margin-bottom: 16px;" id="modalLevelEmoji">☆☆☆☆☆</div>
+<h3 style="color: var(--primary); margin-bottom: 24px;" id="modalLevelName">Спостерігач</h3>
+<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px;">
+<div style="background: var(--bg); padding: 14px; border-radius: 12px;">
+<div style="font-size: 24px; font-weight: 700; color: var(--accent);" id="modalTasks">0/17</div>
+<div style="font-size: 12px; color: var(--text-muted);">Завдань</div>
+</div>
+<div style="background: var(--bg); padding: 14px; border-radius: 12px;">
+<div style="font-size: 24px; font-weight: 700; color: var(--success);" id="modalCorrect">0</div>
+<div style="font-size: 12px; color: var(--text-muted);">Правильних</div>
+</div>
+<div style="background: var(--bg); padding: 14px; border-radius: 12px;">
+<div style="font-size: 24px; font-weight: 700; color: var(--warning);" id="modalSteps">0/5</div>
+<div style="font-size: 12px; color: var(--text-muted);">Кроків</div>
+</div>
+<div style="background: var(--bg); padding: 14px; border-radius: 12px;">
+<div style="font-size: 24px; font-weight: 700; color: var(--primary);" id="modalAccuracy">0%</div>
+<div style="font-size: 12px; color: var(--text-muted);">Точність</div>
+</div>
+</div>
+<div style="background: var(--border); height: 12px; border-radius: 6px; overflow: hidden; margin-bottom: 12px;">
+<div id="modalProgressBar" style="height: 100%; background: linear-gradient(90deg, var(--accent), var(--success)); width: 0%; transition: width 0.5s ease;"></div>
+</div>
+<p style="text-align: center; font-weight: 600; color: var(--primary);">
+Загальний прогрес: <span id="modalProgressPercent">0%</span>
+</p>
+</div>
+</div>
+</div>
+<div class="modal-overlay" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+<div class="modal">
+<div class="modal-header">
+<h2 id="helpTitle">❓ Як працювати</h2>
+<button class="modal-close" onclick="closeModal('helpModal')">×</button>
+</div>
+<div class="feature-list">
+<div data-icon="🎯" style="padding: 10px 0; padding-left: 32px; position: relative; border-bottom: 1px solid var(--border);">
+<strong>Як почати?</strong><br>
+Натисни «Розпочати параграф» або обери крок у навігації.
+</div>
+<div data-icon="✅" style="padding: 10px 0; padding-left: 32px; position: relative; border-bottom: 1px solid var(--border);">
+<strong>Як проходити?</strong><br>
+Читай пояснення та виконуй практичні завдання.
+</div>
+<div data-icon="💡" style="padding: 10px 0; padding-left: 32px; position: relative; border-bottom: 1px solid var(--border);">
+<strong>Обирай рішення</strong><br>
+Аналізуй ситуації та обирай найбезпечніший варіант.
+</div>
+<div data-icon="🏆" style="padding: 10px 0; padding-left: 32px; position: relative;">
+<strong>Отримай відзнаку</strong><br>
+Після завершення — оціни свій прогрес.
+</div>
+</div>
+<button class="btn btn-primary mt-24" onclick="closeModal('helpModal')" style="width: 100%;">Зрозуміло!</button>
+</div>
+</div>
+
+<script>
+// ============ DRAG & DROP ============
+let draggedItem = null;
+let draggedClone = null;
+let currentDropTarget = null;
+let touchOffsetX = 0;
+let touchOffsetY = 0;
+function initUniversalDragDrop(dragContainerId, dropZones, dropHandler) {
+const dragItems = document.querySelectorAll(`#${dragContainerId} .drag-item`);
+const zones = typeof dropZones === 'string' ? document.querySelectorAll(dropZones) : dropZones;
+dragItems.forEach(item => {
+item.addEventListener('dragstart', dragStart);
+item.addEventListener('dragend', dragEnd);
+item.addEventListener('touchstart', touchStart, { passive: false });
+item.addEventListener('touchmove', touchMove, { passive: false });
+item.addEventListener('touchend', touchEnd, { passive: false });
+});
+zones.forEach(zone => {
+zone.addEventListener('dragover', dragOver);
+zone.addEventListener('dragleave', dragLeave);
+zone.addEventListener('drop', (e) => dropHandler.call(zone, e));
+zone._dropHandler = dropHandler;
+});
+}
+function dragStart(e) {
+draggedItem = this;
+setTimeout(() => this.classList.add('dragging'), 0);
+}
+function dragEnd(e) {
+this.classList.remove('dragging');
+draggedItem = null;
+}
+function dragOver(e) {
+e.preventDefault();
+this.classList.add('drag-over');
+}
+function dragLeave(e) {
+this.classList.remove('drag-over');
+}
+function touchStart(e) {
+e.preventDefault();
+draggedItem = this;
+const touch = e.touches[0];
+const rect = this.getBoundingClientRect();
+touchOffsetX = touch.clientX - rect.left;
+touchOffsetY = touch.clientY - rect.top;
+draggedClone = this.cloneNode(true);
+draggedClone.style.position = 'fixed';
+draggedClone.style.left = (touch.clientX - touchOffsetX) + 'px';
+draggedClone.style.top = (touch.clientY - touchOffsetY) + 'px';
+draggedClone.style.width = rect.width + 'px';
+draggedClone.style.zIndex = '9999';
+draggedClone.style.opacity = '0.85';
+draggedClone.style.pointerEvents = 'none';
+draggedClone.style.transform = 'rotate(2deg) scale(1.05)';
+draggedClone.style.boxShadow = '0 8px 24px rgba(37, 99, 235, 0.3)';
+document.body.appendChild(draggedClone);
+this.style.opacity = '0.3';
+}
+function touchMove(e) {
+e.preventDefault();
+if (!draggedClone) return;
+const touch = e.touches[0];
+draggedClone.style.left = (touch.clientX - touchOffsetX) + 'px';
+draggedClone.style.top = (touch.clientY - touchOffsetY) + 'px';
+draggedClone.style.display = 'none';
+const elementBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+draggedClone.style.display = '';
+const zone = elementBelow ? elementBelow.closest('.drop-zone') : null;
+document.querySelectorAll('.drop-zone.drag-over').forEach(z => {
+if (z !== zone) z.classList.remove('drag-over');
+});
+if (zone) {
+zone.classList.add('drag-over');
+currentDropTarget = zone;
+} else {
+currentDropTarget = null;
+}
+}
+function touchEnd(e) {
+e.preventDefault();
+if (!draggedItem) return;
+if (draggedClone) {
+draggedClone.remove();
+draggedClone = null;
+}
+draggedItem.style.opacity = '';
+if (currentDropTarget) {
+currentDropTarget.classList.remove('drag-over');
+const dropHandler = currentDropTarget._dropHandler || dropGeneric;
+dropHandler.call(currentDropTarget, { preventDefault: () => {} });
+}
+draggedItem = null;
+currentDropTarget = null;
+}
+function dropGeneric(e) {}
+
+// ============ PROGRESS ============
+let progress = {
+completedTasks: 0,
+correctAnswers: 0,
+completedSteps: 0,
+totalTasks: 17,
+currentStep: 0,
+stepTasks: [0, 0, 0, 0, 0],
+selfRatings: [0, 0, 0]
+};
+const steps = [
+{ id: 1, icon: '🔍', title: 'Стартова ситуація', tasks: 2 },
+{ id: 2, icon: '⚠️', title: 'Глобальні проблеми', tasks: 4 },
+{ id: 3, icon: '🤝', title: 'Міжнародне співробітництво', tasks: 3 },
+{ id: 4, icon: '🛡️', title: 'Національна безпека', tasks: 4 },
+{ id: 5, icon: '🔗', title: 'Взаємозв\'язок безпеки', tasks: 4 },
+{ id: 6, icon: '🏆', title: 'Самооцінювання', tasks: 0 }
+];
+function loadProgress() {
+const saved = localStorage.getItem('section3Progress');
+if (saved) {
+const savedData = JSON.parse(saved);
+progress = { ...progress, ...savedData };
+}
+updateAllDisplays();
+renderStepNavigation();
+}
+function saveProgress() {
+localStorage.setItem('section3Progress', JSON.stringify(progress));
+updateAllDisplays();
+renderStepNavigation();
+}
+function updateAllDisplays() {
+const percent = Math.round((progress.completedTasks / progress.totalTasks) * 100);
+document.getElementById('topProgressBar').style.width = `${percent}%`;
+document.getElementById('widgetPercentage').textContent = `${percent}%`;
+document.getElementById('widgetTasks').textContent = `${progress.completedTasks}/${progress.totalTasks}`;
+const miniMap = document.getElementById('widgetMiniMap');
+miniMap.innerHTML = '';
+steps.forEach((step, index) => {
+const miniStep = document.createElement('div');
+miniStep.className = 'mini-step';
+miniStep.textContent = index + 1;
+if (progress.stepTasks[index] >= step.tasks && step.tasks > 0) {
+miniStep.classList.add('completed');
+miniStep.innerHTML = '✓';
+} else if (index === progress.currentStep - 1) {
+miniStep.classList.add('current');
+}
+miniMap.appendChild(miniStep);
+});
+const accuracy = progress.completedTasks > 0
+? Math.round((progress.correctAnswers / progress.completedTasks) * 100) : 0;
+document.getElementById('modalTasks').textContent = `${progress.completedTasks}/${progress.totalTasks}`;
+document.getElementById('modalCorrect').textContent = progress.correctAnswers;
+document.getElementById('modalSteps').textContent = `${progress.completedSteps}/5`;
+document.getElementById('modalAccuracy').textContent = `${accuracy}%`;
+document.getElementById('modalProgressPercent').textContent = `${percent}%`;
+document.getElementById('modalProgressBar').style.width = `${percent}%`;
+let level = 'Спостерігач', emoji = '☆☆☆☆☆';
+if (percent >= 76) { level = 'Глобальний захисник'; emoji = '⭐⭐⭐⭐⭐'; }
+else if (percent >= 51) { level = 'Експерт безпеки'; emoji = '⭐⭐⭐⭐☆'; }
+else if (percent >= 26) { level = 'Аналітик ризиків'; emoji = '⭐⭐⭐☆☆'; }
+document.getElementById('modalLevelName').textContent = level;
+document.getElementById('modalLevelEmoji').textContent = emoji;
+}
+function renderStepNavigation() {
+const nav = document.getElementById('stepNavigation');
+nav.innerHTML = '';
+steps.forEach((step, index) => {
+const item = document.createElement('div');
+item.className = 'step-nav-item';
+const tasksDone = progress.stepTasks[index] || 0;
+const isCompleted = step.tasks > 0 && tasksDone >= step.tasks;
+if (isCompleted) item.classList.add('completed');
+else if (index === progress.currentStep - 1) item.classList.add('active');
+const statusText = step.tasks > 0 ? `${tasksDone}/${step.tasks} завдань` : 'Фінал';
+item.innerHTML = `
+<div class="step-nav-number">${isCompleted ? '' : (index + 1)}</div>
+<div class="step-nav-content">
+<div class="step-nav-title">${step.icon} ${step.title}</div>
+<div class="step-nav-status">${statusText}</div>
+</div>
+`;
+item.onclick = () => goToStep(index + 1);
+item.setAttribute('tabindex', '0');
+item.setAttribute('role', 'button');
+item.onkeydown = (e) => {
+if (e.key === 'Enter' || e.key === ' ') {
+e.preventDefault();
+goToStep(index + 1);
+}
+};
+nav.appendChild(item);
+});
+}
+
+// ============ NAVIGATION ============
+function hideAllPages() {
+['mainPage', 'step1Page', 'step2Page', 'step3Page', 'step4Page', 'step5Page', 'step6Page'].forEach(id => {
+document.getElementById(id).classList.add('hidden');
+});
+}
+function goToMainPage() {
+hideAllPages();
+document.getElementById('mainPage').classList.remove('hidden');
+document.getElementById('headerTitle').textContent = '🎯 Тренажер «Навігатор ризиків»';
+progress.currentStep = 0;
+saveProgress();
+window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function goToStep(stepNumber) {
+hideAllPages();
+if (stepNumber === 1) {
+document.getElementById('step1Page').classList.remove('hidden');
+document.getElementById('headerTitle').textContent = '🔍 § 3. Глобальні зміни';
+progress.currentStep = 1;
+showS1('s1Theory');
+} else if (stepNumber === 2) {
+document.getElementById('step2Page').classList.remove('hidden');
+document.getElementById('headerTitle').textContent = '⚠️ § 3. Глобальні проблеми';
+progress.currentStep = 2;
+showS2('s2Theory');
+initS2DragAndDrop();
+} else if (stepNumber === 3) {
+document.getElementById('step3Page').classList.remove('hidden');
+document.getElementById('headerTitle').textContent = '🤝 § 3. Співробітництво';
+progress.currentStep = 3;
+showS3('s3Theory');
+} else if (stepNumber === 4) {
+document.getElementById('step4Page').classList.remove('hidden');
+document.getElementById('headerTitle').textContent = '🛡️ § 3. Національна безпека';
+progress.currentStep = 4;
+showS4('s4Theory');
+initS4DragAndDrop();
+updateChecklistCounter();
+} else if (stepNumber === 5) {
+document.getElementById('step5Page').classList.remove('hidden');
+document.getElementById('headerTitle').textContent = '🔗 § 3. Взаємозв\'язок безпеки';
+progress.currentStep = 5;
+showS5('s5Theory');
+initS5DragAndDrop();
+} else if (stepNumber === 6) {
+document.getElementById('step6Page').classList.remove('hidden');
+document.getElementById('headerTitle').textContent = '🏆 Самооцінювання';
+progress.currentStep = 6;
+updateStep6();
+} else {
+document.getElementById('mainPage').classList.remove('hidden');
+showToast(`📍 Крок ${stepNumber} в розробці.`);
+return;
+}
+saveProgress();
+window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function showS1(id) {
+['s1Theory', 's1Task1', 's1Task2'].forEach(s => document.getElementById(s).classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function showS2(id) {
+['s2Theory', 's2Task1', 's2Task2', 's2Task3', 's2Task4'].forEach(s => document.getElementById(s).classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function showS3(id) {
+['s3Theory', 's3Task1', 's3Task2', 's3Task3'].forEach(s => document.getElementById(s).classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function showS4(id) {
+['s4Theory', 's4Task1', 's4Task2', 's4Task3', 's4Task4'].forEach(s => document.getElementById(s).classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function showS5(id) {
+['s5Theory', 's5Task1', 's5Task2', 's5Task3', 's5Task4'].forEach(s => document.getElementById(s).classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============ COMMON ============
+function toggleCard(card) { card.classList.toggle('revealed'); }
+function toggleOption(element) {
+if (element.classList.contains('disabled')) return;
+element.classList.toggle('selected');
+}
+function selectCategoryOption(option) {
+if (option.classList.contains('correct') || option.classList.contains('incorrect')) return;
+const block = option.closest('.category-block');
+block.querySelectorAll('.category-option').forEach(opt => opt.classList.remove('selected'));
+option.classList.add('selected');
+}
+
+// ============ STEP 1 ============
+let foundRisks = 0;
+const totalRisks = 4;
+const riskData = {
+power: { name: 'Вимкнення електроенергії', desc: 'Перевантаження мережі' },
+traffic: { name: 'Зупинка світлофорів', desc: 'Хаос на дорогах' },
+internet: { name: 'Зникнення інтернету', desc: 'Втрата зв\'язку' },
+food: { name: 'Псування продуктів', desc: 'Ризик для здоров\'я' }
+};
+function findRisk(hotspot) {
+if (hotspot.classList.contains('found')) return;
+const riskType = hotspot.dataset.risk;
+const data = riskData[riskType];
+hotspot.classList.add('found');
+hotspot.innerHTML = '✓';
+foundRisks++;
+const counterItems = document.querySelectorAll('#riskCounter .risk-counter-item');
+counterItems[foundRisks - 1].classList.add('found');
+counterItems[foundRisks - 1].innerHTML = '✓';
+const label = document.createElement('div');
+label.className = 'risk-label';
+label.innerHTML = `${data.name}<span class="risk-desc">${data.desc}</span>`;
+const hotspotTop = parseFloat(hotspot.style.top);
+const hotspotLeft = parseFloat(hotspot.style.left);
+if (hotspotLeft > 60) {
+label.style.top = (hotspotTop + 6) + '%';
+label.style.left = (hotspotLeft - 20) + '%';
+} else {
+label.style.top = (hotspotTop - 2) + '%';
+label.style.left = (hotspotLeft + 6) + '%';
+}
+document.getElementById('imageContainer').appendChild(label);
+showToast(`✅ Знайдено: ${data.name}`);
+if (foundRisks === totalRisks) {
+setTimeout(() => showToast('🎉 Всі наслідки знайдено!'), 500);
+}
+}
+function checkS1Task1() {
+const feedback = document.getElementById('s1Task1Feedback');
+feedback.style.display = 'block';
+if (foundRisks < totalRisks) {
+feedback.className = 'feedback feedback-warning';
+feedback.innerHTML = `💡 Ти знайшов(ла) ${foundRisks} з ${totalRisks} наслідків. Шукай далі!`;
+return;
+}
+feedback.className = 'feedback feedback-success';
+feedback.innerHTML = '<strong>✅ Чудово!</strong> Ти знайшов(ла) всі наслідки аномальної спеки.';
+progress.stepTasks[0] = Math.max(progress.stepTasks[0], 1);
+progress.completedTasks = Math.max(progress.completedTasks, 1);
+progress.correctAnswers = Math.max(progress.correctAnswers, 1);
+saveProgress();
+}
+function retryS1Task1() {
+document.querySelectorAll('#step1Page .hotspot').forEach(h => {
+h.classList.remove('found'); h.innerHTML = '+';
+});
+document.querySelectorAll('#imageContainer .risk-label').forEach(l => l.remove());
+document.querySelectorAll('#riskCounter .risk-counter-item').forEach((item, idx) => {
+item.classList.remove('found'); item.innerHTML = idx + 1;
+});
+document.getElementById('s1Task1Feedback').style.display = 'none';
+foundRisks = 0;
+showToast('🔄 Спробуй знайти наслідки ще раз');
+}
+function checkS1Task2() {
+const options = document.querySelectorAll('#s1Task2Options .option');
+const feedback = document.getElementById('s1Task2Feedback');
+feedback.style.display = 'block';
+const selected = Array.from(options).filter(o => o.classList.contains('selected'));
+if (selected.length === 0) {
+feedback.className = 'feedback feedback-warning';
+feedback.innerHTML = '💡 Обери хоча б один варіант відповіді';
+return;
+}
+let allCorrect = true;
+options.forEach(opt => {
+const shouldBeSelected = opt.dataset.correct === 'true';
+const isSelected = opt.classList.contains('selected');
+if (shouldBeSelected && isSelected) opt.classList.add('correct');
+else if (!shouldBeSelected && isSelected) { opt.classList.add('incorrect'); allCorrect = false; }
+else if (shouldBeSelected && !isSelected) allCorrect = false;
+opt.classList.add('disabled');
+});
+if (allCorrect) {
+feedback.className = 'feedback feedback-success';
+feedback.innerHTML = '<strong>✅ Правильно!</strong> Ти зрозумів(ла) важливість спільної відповідальності.';
+progress.stepTasks[0] = 2;
+progress.completedTasks = Math.max(progress.completedTasks, 2);
+progress.correctAnswers = Math.max(progress.correctAnswers, 2);
+progress.completedSteps = 1;
+saveProgress();
+showToast('🎉 Крок 1 завершено!');
+} else {
+feedback.className = 'feedback feedback-error';
+feedback.innerHTML = '<strong>❌ Не зовсім правильно.</strong> Спробуй ще раз.';
+}
+}
+function retryS1Task2() {
+document.querySelectorAll('#s1Task2Options .option').forEach(opt => {
+opt.classList.remove('selected', 'correct', 'incorrect', 'disabled');
+});
+document.getElementById('s1Task2Feedback').style.display = 'none';
+showToast('🔄 Спробуй ще раз');
+}
+
+// ============ STEP 2 ============
+function initS2DragAndDrop() {
+const zones = ['#s2ZoneMilitary', '#s2ZoneEco', '#s2ZoneTech', '#s2ZoneSocial'].map(s => document.querySelector(s));
+initUniversalDragDrop('s2DragItems', zones, dropS2);
+}
+function dropS2(e) {
+e.preventDefault();
+this.classList.remove('drag-over');
+if (draggedItem) {
+this.appendChild(draggedItem);
+draggedItem.classList.remove('dragging');
+draggedItem.style.opacity = '';
+draggedItem = null;
+}
+}
+function checkS2Task1() {
+const zones = {
+military: document.getElementById('s2ZoneMilitary'),
+eco: document.getElementById('s2ZoneEco'),
+tech: document.getElementById('s2ZoneTech'),
+social: document.getElementById('s2ZoneSocial')
+};
+const feedback = document.getElementById('s2Task1Feedback');
+feedback.style.display = 'block';
+let allCorrect = true;
+let totalItems = 12;
+let correctPlaced = 0;
+Object.keys(zones).forEach(cat => {
+Array.from(zones[cat].querySelectorAll('.drag-item')).forEach(item => {
+if (item.dataset.category === cat) {
+item.style.borderColor = 'var(--success)';
+correctPlaced++;
+} else {
+item.style.borderColor = 'var(--danger)';
+allCorrect = false;
+}
+});
+});
+if (document.getElementById('s2DragItems').querySelectorAll('.drag-item').length > 0) {
+feedback.className = 'feedback feedback-warning';
+feedback.innerHTML = '💡 Перетягни всі картки у відповідні категорії!';
+return;
+}
+if (allCorrect && correctPlaced === totalItems) {
+feedback.className = 'feedback feedback-success';
+feedback.innerHTML = '<strong>✅ Чудово!</strong> Ти правильно розподілив(ла) всі загрози.';
+progress.stepTasks[1] = Math.max(progress.stepTasks[1], 1);
+progress.completedTasks = Math.max(progress.completedTasks, 3);
+progress.correctAnswers = Math.max(progress.correctAnswers, 3);
+saveProgress();
+showToast('🎉 Завдання 1 виконано!');
+} else {
+feedback.className = 'feedback feedback-error';
+feedback.innerHTML = `<strong>❌ Є помилки.</strong> Правильно розподілено ${correctPlaced} з ${totalItems}.`;
+}
+}
+function retryS2Task1() {
+const dragItemsContainer = document.getElementById('s2DragItems');
+const items = document.querySelectorAll('#s2ZoneMilitary .drag-item, #s2ZoneEco .drag-item, #s2ZoneTech .drag-item, #s2ZoneSocial .drag-item');
+items.forEach(item => {
+dragItemsContainer.appendChild(item);
+item.style.borderColor = '';
+});
+document.getElementById('s2Task1Feedback').style.display = 'none';
+showToast('🔄 Спробуй розподілити ще раз');
+}
+let revealedInfographic = 0;
+const totalInfographic = 4;
+function revealInfographicCard(card) {
+if (!card.classList.contains('revealed')) {
+card.classList.add('revealed');
+revealedInfographic++;
+}
+}
+function checkS2Task2() {
+const feedback = document.getElementById('s2Task2Feedback');
+feedback.style.display = 'block';
+if (revealedInfographic < totalInfographic) {
+feedback.className = 'feedback feedback-warning';
+feedback.innerHTML = `💡 Ти відкрив(ла) ${revealedInfographic} з ${totalInfographic} карток. Відкрий усі!`;
+return;
+}
+feedback.className = 'feedback feedback-success';
+feedback.innerHTML = '<strong>✅ Чудово!</strong> Ти дослідив(ла) всі категорії загроз.';
+progress.stepTasks[1] = Math.max(progress.stepTasks[1], 2);
+progress.completedTasks = Math.max(progress.completedTasks, 4);
+progress.correctAnswers = Math.max(progress.correctAnswers, 4);
+saveProgress();
+}
+function retryS2Task2() {
+document.querySelectorAll('#s2InfographicGrid .infographic-card').forEach(card => {
+card.classList.remove('revealed');
+});
+revealedInfographic = 0;
+document.getElementById('s2Task2Feedback').style.display = 'none';
+showToast('🔄 Спробуй відкрити картки ще раз');
+}
+function checkS2Task3() {
+const chain2 = document.getElementById('chain2').value;
+const chain3 = document.getElementById('chain3').value;
+const chain4 = document.getElementById('chain4').value;
+const options = document.querySelectorAll('#s2Task3Options .option');
+const feedback = document.getElementById('s2Task3Feedback');
+feedback.style.display = 'block';
+let chainCorrect = chain2 === '1' && chain3 === '1' && chain4 === '1';
+let allCorrect = true;
+let anySelected = false;
+options.forEach(opt => {
+const isSelected = opt.classList.contains('selected');
+if (isSelected) anySelected = true;
+const shouldBeSelected = opt.dataset.correct === 'true';
+if (shouldBeSelected && isSelected) opt.classList.add('correct');
+else if (!shouldBeSelected && isSelected) { opt.classList.add('incorrect'); allCorrect = false; }
+else if (shouldBeSelected && !isSelected) allCorrect = false;
+opt.classList.add('disabled');
+});
+if (!anySelected) {
+feedback.className = 'feedback feedback-warning';
+feedback.innerHTML = '💡 Обери хоча б один варіант безпечних дій!';
+return;
+}
+if (chainCorrect && allCorrect) {
+feedback.className = 'feedback feedback-success';
+feedback.innerHTML = '<strong>✅ Правильно!</strong> Ти побудував(ла) правильний ланцюг наслідків.';
+progress.stepTasks[1] = Math.max(progress.stepTasks[1], 3);
+progress.completedTasks = Math.max(progress.completedTasks, 5);
+progress.correctAnswers = Math.max(progress.correctAnswers, 5);
+saveProgress();
+showToast('🎉 Завдання 3 виконано!');
+} else {
+feedback.className = 'feedback feedback-error';
+feedback.innerHTML = '<strong>❌ Є помилки.</strong> Спробуй ще раз.';
+}
+}
+function retryS2Task3() {
+document.getElementById('chain2').value = '';
+document.getElementById('chain3').value = '';
+document.getElementById('chain4').value = '';
+document.querySelectorAll('#s2Task3Options .option').forEach(opt => {
+opt.classList.remove('selected', 'correct', 'incorrect', 'disabled');
+});
+document.getElementById('s2Task3Feedback').style.display = 'none';
+showToast('🔄 Спробуй ще раз');
+}
+function checkS2Task4() {
+const blocks = document.querySelectorAll('#step2Page .category-block');
+const feedback = document.getElementById('s2Task4Feedback');
+feedback.style.display = 'block';
+let allSelected = true;
+let allCorrect = true;
+blocks.forEach(block => {
+const selected = block.querySelector('.category-option.selected');
+if (!selected) { allSelected = false; return; }
+const isCorrect = selected.dataset.correct === 'true';
+if (isCorrect) selected.classList.add('correct');
+else {
+selected.classList.add('incorrect');
+allCorrect = false;
+block.querySelectorAll('.category-option').forEach(opt => {
+if (opt.dataset.correct === 'true') opt.classList.add('correct');
+});
+}
+selected.classList.remove('selected');
+});
+if (!allSelected) {
+feedback.className = 'feedback feedback-warning';
+feedback.innerHTML = '💡 Обери правильний варіант у кожній категорії!';
+return;
+}
+if (allCorrect) {
+feedback.className = 'feedback feedback-success';
+feedback.innerHTML = '<strong>✅ Чудово!</strong> Ти зрозумів(ла) зв\'язки між загрозами.';
+progress.stepTasks[1] = 4;
+progress.completedTasks = Math.max(progress.completedTasks, 6);
+progress.correctAnswers = Math.max(progress.correctAnswers, 6);
+progress.completedSteps = 2;
+saveProgress();
+showToast('🎉 Крок 2 завершено!');
+} else {
+feedback.className = 'feedback feedback-error';
+feedback.innerHTML = '<strong>❌ Є помилки.</strong> Правильні варіанти виділено зеленим.';
+}
+}
+function retryS2Task4() {
+document.querySelectorAll('#step2Page .category-option').forEach(opt => {
+opt.classList.remove('selected', 'correct', 'incorrect');
+});
+document.getElementById('s2Task4Feedback').style.display = 'none';
+showToast('🔄 Спробуй ще раз');
+}
+
+// ============ STEP 3 ============
+let revealedInfographicS3 = 0;
+function checkS3Task1() {
+const feedback = document.getElementById('s3Task1Feedback');
+feedback.style.display = 'block';
+const revealed = document.querySelectorAll('#s3InfographicGrid .infographic-card.revealed').length;
+if (revealed < 3) {
+feedback.className = 'feedback feedback-warning';
+feedback.innerHTML = `💡 Ти відкрив(ла) ${revealed} з 3 карток. Відкрий усі!`;
+return;
+}
+feedback.className = 'feedback feedback-success';
+feedback.innerHTML = '<strong>✅ Чудово!</strong> Ти дослідив(ла) всі кити співробітництва.';
+progress.stepTasks[2] = Math.max(progress.stepTasks[2], 1);
+progress.completedTasks = Math.max(progress.completedTasks, 7);
+progress.correctAnswers = Math.max(progress.correctAnswers, 7);
+saveProgress();
+}
+function retryS3Task1() {
+document.querySelectorAll('#s3InfographicGrid .infographic-card').forEach(card => {
+card.classList.remove('revealed');
+});
+document.getElementById('s3Task1Feedback').style.display = 'none';
+showToast('🔄 Спробуй ще раз');
+}
+function checkS3Task2() {
+const options = document.querySelectorAll('#s3Task2Options .option');
+const feedback = document.getElementById('s3Task2Feedback');
+feedback.style.display = 'block';
+const selected = Array.from(options).filter(o => o.classList.contains('selected'));
+if (selected.length === 0) {
+feedback.className = 'feedback feedback-warning';
+feedback.innerHTML = '💡 Обери хоча б один варіант відповіді';
+return;
+}
+let allCorrect = true;
+options.forEach(opt => {
+const shouldBeSelected = opt.dataset.correct === 'true';
+const isSelected = opt.classList.contains('selected');
+if (shouldBeSelected && isSelected) opt.classList.add('correct');
+else if (!shouldBeSelected && isSelected) { opt.classList.add('incorrect'); allCorrect = false; }
+else if (shouldBeSelected && !isSelected) allCorrect = false;
+opt.classList.add('disabled');
+});
+if (allCorrect) {
+feedback.className = 'feedback feedback-success';
+feedback.innerHTML = '<strong>✅ Правильно!</strong> Ти зрозумів(ла) роль кожного у допомозі.';
+progress.stepTasks[2] = Math.max(progress.stepTasks[2], 2);
+progress.completedTasks = Math.max(progress.completedTasks, 8);
+progress.correctAnswers = Math.max(progress.correctAnswers, 8);
+saveProgress();
+showToast('🎉 Завдання 2 виконано!');
+} else {
+feedback.className = 'feedback feedback-error';
+feedback.innerHTML = '<strong>❌ Не зовсім правильно.</strong> Спробуй ще раз.';
+}
+}
+function retryS3Task2() {
+document.querySelectorAll('#s3Task2Options .option').forEach(opt => {
+opt.classList.remove('selected', 'correct', 'incorrect', 'disabled');
+});
+document.getElementById('s3Task2Feedback').style.display = 'none';
+showToast('🔄 Спробуй ще раз');
+}
+function checkS3Task3() {
+const blocks = document.querySelectorAll('#step3Page .category-block');
+const feedback = document.getElementById('s3Task3Feedback');
+feedback.style.display = 'block';
+let allSelected = true;
+let allCorrect = true;
+blocks.forEach(block => {
+const selected = block.querySelector('.category-option.selected');
+if (!selected) { allSelected = false; return; }
+const isCorrect = selected.dataset.correct === 'true';
+if (isCorrect) selected.classList.add('correct');
+else {
+selected.classList.add('incorrect');
+allCorrect = false;
+block.querySelectorAll('.category-option').forEach(opt => {
+if (opt.dataset.correct === 'true') opt.classList.add('correct');
+});
+}
+selected.classList.remove('selected');
+});
+if (!allSelected) {
+feedback.className = 'feedback feedback-warning';
+feedback.innerHTML = '💡 Обери правильний варіант у кожній ситуації!';
+return;
+}
+if (allCorrect) {
+feedback.className = 'feedback feedback-success';
+feedback.innerHTML = '<strong>✅ Чудово!</strong> Ти правильно обрав(ла) варіанти співробітництва.';
+progress.stepTasks[2] = 3;
+progress.completedTasks = Math.max(progress.completedTasks, 9);
+progress.correctAnswers = Math.max(progress.correctAnswers, 9);
+progress.completedSteps = 3;
+saveProgress();
+showToast('🎉 Крок 3 завершено!');
+} else {
+feedback.className = 'feedback feedback-error';
+feedback.innerHTML = '<strong>❌ Є помилки.</strong> Правильні варіанти виділено зеленим.';
+}
+}
+function retryS3Task3() {
+document.querySelectorAll('#step3Page .category-option').forEach(opt => {
+opt.classList.remove('selected', 'correct', 'incorrect');
+});
+document.getElementById('s3Task3Feedback').style.display = 'none';
+showToast('🔄 Спробуй ще раз');
+}
+
+// ============ STEP 4 ============
+function togglePyramid(level) {
+for (let i = 1; i <= 4; i++) {
+const details = document.getElementById(`pyramid${i}`);
+if (i === level) details.classList.toggle('show');
+else details.classList.remove('show');
+}
+}
+function initS4DragAndDrop() {
+const zones = ['#s4ZoneState', '#s4ZoneServices', '#s4ZoneCommunity', '#s4ZoneCitizen'].map(s => document.querySelector(s));
+initUniversalDragDrop('s4DragItems', zones, dropS4);
+}
+function dropS4(e) {
+e.preventDefault();
+this.classList.remove('drag-over');
+if (draggedItem) {
+this.appendChild(draggedItem);
+draggedItem.classList.remove('dragging');
+draggedItem.style.opacity = '';
+draggedItem = null;
+}
+}
+function checkS4Task1() {
+const zones = {
+state: document.getElementById('s4ZoneState'),
+services: document.getElementById('s4ZoneServices'),
+community: document.getElementById('s4ZoneCommunity'),
+citizen: document.getElementById('s4ZoneCitizen')
+};
+const feedback = document.getElementById('s4Task1Feedback');
+feedback.style.display = 'block';
+let allCorrect = true;
+let totalItems = 8;
+let correctPlaced = 0;
+Object.keys(zones).forEach(cat => {
+Array.from(zones[cat].querySelectorAll('.drag-item')).forEach(item => {
+if (item.dataset.category === cat) {
+item.style.borderColor = 'var(--success)';
+correctPlaced++;
+} else {
+item.style.borderColor = 'var(--danger)';
+allCorrect = false;
+}
+});
+});
+if (document.getElementById('s4DragItems').querySelectorAll('.drag-item').length > 0) {
+feedback.className = 'feedback feedback-warning';
+feedback.innerHTML = '💡 Перетягни всі дії у відповідні рівні!';
+return;
+}
+if (allCorrect && correctPlaced === totalItems) {
+feedback.className = 'feedback feedback-success';
+feedback.innerHTML = '<strong>✅ Чудово!</strong> Ти правильно розподілив(ла) всі дії.';
+progress.stepTasks[3] = Math.max(progress.stepTasks[3], 1);
+progress.completedTasks = Math.max(progress.completedTasks, 10);
+progress.correctAnswers = Math.max(progress.correctAnswers, 10);
+saveProgress();
+showToast('🎉 Завдання 1 виконано!');
+} else {
+feedback.className = 'feedback feedback-error';
+feedback.innerHTML = `<strong>❌ Є помилки.</strong> Правильно розподілено ${correctPlaced} з ${totalItems}.`;
+}
+}
+function retryS4Task1() {
+const dragItemsContainer = document.getElementById('s4DragItems');
+const items = document.querySelectorAll('#s4ZoneState .drag-item, #s4ZoneServices .drag-item, #s4ZoneCommunity .drag-item, #s4ZoneCitizen .drag-item');
+items.forEach(item => {
+dragItemsContainer.appendChild(item);
+item.style.borderColor = '';
+});
+document.getElementById('s4Task1Feedback').style.display = 'none';
+showToast('🔄 Спробуй розподілити ще раз');
+}
+function checkS4Task2() {
+const options = document.querySelectorAll('#s4Task2Options .option');
+const feedback = document.getElementById('s4Task2Feedback');
+feedback.style.display = 'block';
+const selected = Array.from(options).filter(o => o.classList.contains('selected'));
+if (selected.length === 0) {
+feedback.className = 'feedback feedback-warning';
+feedback.innerHTML = '💡 Обери хоча б один варіант відповіді';
+return;
+}
+let allCorrect = true;
+options.forEach(opt => {
+const shouldBeSelected = opt.dataset.correct === 'true';
+const isSelected = opt.classList.contains('selected');
+if (shouldBeSelected && isSelected) opt.classList.add('correct');
+else if (!shouldBeSelected && isSelected) { opt.classList.add('incorrect'); allCorrect = false; }
+else if (shouldBeSelected && !isSelected) allCorrect = false;
+opt.classList.add('disabled');
+});
+if (allCorrect) {
+feedback.className = 'feedback feedback-success';
+feedback.innerHTML = '<strong>✅ Правильно!</strong> Ти зрозумів(ла) роль кожного у кризовій ситуації.';
+progress.stepTasks[3] = Math.max(progress.stepTasks[3], 2);
+progress.completedTasks = Math.max(progress.completedTasks, 11);
+progress.correctAnswers = Math.max(progress.correctAnswers, 11);
+saveProgress();
+showToast('🎉 Завдання 2 виконано!');
+} else {
+feedback.className = 'feedback feedback-error';
+feedback.innerHTML = '<strong>❌ Не зовсім правильно.</strong> Спробуй ще раз.';
+}
+}
+function retryS4Task2() {
+document.querySelectorAll('#s4Task2Options .option').forEach(opt => {
+opt.classList.remove('selected', 'correct', 'incorrect', 'disabled');
+});
+document.getElementById('s4Task2Feedback').style.display = 'none';
+showToast('🔄 Спробуй ще раз');
+}
+function toggleChecklist(item) {
+item.classList.toggle('checked');
+updateChecklistCounter();
+}
+function updateChecklistCounter() {
+const checked = document.querySelectorAll('#s4Checklist .checklist-item.checked').length;
+const total = document.querySelectorAll('#s4Checklist .checklist-item').length;
+document.getElementById('s4ChecklistCounter').innerHTML = `Відмічено: <strong>${checked}</strong> / ${total}`;
+}
+function checkS4Task3() {
+const items = document.querySelectorAll('#s4Checklist .checklist-item');
+const feedback = document.getElementById('s4Task3Feedback');
+feedback.style.display = 'block';
+const checkedCount = Array.from(items).filter(i => i.classList.contains('checked')).length;
+const totalCount = items.length;
+if (checkedCount === totalCount) {
+feedback.className = 'feedback feedback-success';
+feedback.innerHTML = '<strong>🎉 Ти готовий(а) бути відповідальним громадянином!</strong>';
+progress.stepTasks[3] = Math.max(progress.stepTasks[3], 3);
+progress.completedTasks = Math.max(progress.completedTasks, 12);
+progress.correctAnswers = Math.max(progress.correctAnswers, 12);
+saveProgress();
+showToast('🎉 Завдання 3 виконано!');
+} else {
+feedback.className = 'feedback feedback-warning';
+feedback.innerHTML = `💡 Ти відмітив(ла) ${checkedCount} з ${totalCount} пунктів. Відміть усі!`;
+}
+}
+function retryS4Task3() {
+document.querySelectorAll('#s4Checklist .checklist-item').forEach(item => {
+item.classList.remove('checked');
+});
+updateChecklistCounter();
+document.getElementById('s4Task3Feedback').style.display = 'none';
+showToast('🔄 Спробуй ще раз');
+}
+function checkS4Task4() {
+const blocks = document.querySelectorAll('#step4Page .category-block');
+const feedback = document.getElementById('s4Task4Feedback');
+feedback.style.display = 'block';
+let allSelected = true;
+let allCorrect = true;
+blocks.forEach(block => {
+const selected = block.querySelector('.category-option.selected');
+if (!selected) { allSelected = false; return; }
+const isCorrect = selected.dataset.correct === 'true';
+if (isCorrect) selected.classList.add('correct');
+else {
+selected.classList.add('incorrect');
+allCorrect = false;
+block.querySelectorAll('.category-option').forEach(opt => {
+if (opt.dataset.correct === 'true') opt.classList.add('correct');
+});
+}
+selected.classList.remove('selected');
+});
+if (!allSelected) {
+feedback.className = 'feedback feedback-warning';
+feedback.innerHTML = '💡 Обери зайвий елемент у кожній категорії!';
+return;
+}
+if (allCorrect) {
+feedback.className = 'feedback feedback-success';
+feedback.innerHTML = '<strong>✅ Чудово!</strong> Ти знайшов(ла) всі зайві елементи.';
+progress.stepTasks[3] = 4;
+progress.completedTasks = Math.max(progress.completedTasks, 13);
+progress.correctAnswers = Math.max(progress.correctAnswers, 13);
+progress.completedSteps = 4;
+saveProgress();
+showToast('🎉 Крок 4 завершено!');
+} else {
+feedback.className = 'feedback feedback-error';
+feedback.innerHTML = '<strong>❌ Є помилки.</strong> Правильні варіанти виділено зеленим.';
+}
+}
+function retryS4Task4() {
+document.querySelectorAll('#step4Page .category-option').forEach(opt => {
+opt.classList.remove('selected', 'correct', 'incorrect');
+});
+document.getElementById('s4Task4Feedback').style.display = 'none';
+showToast('🔄 Спробуй ще раз');
+}
+
+// ============ STEP 5 ============
+function checkS5Task1() {
+const options1 = document.querySelectorAll('#s5Task1Options .option');
+const options2 = document.querySelectorAll('#s5Task1Options2 .option');
+const feedback = document.getElementById('s5Task1Feedback');
+feedback.style.display = 'block';
+let allCorrect1 = true;
+let allCorrect2 = true;
+let anySelected1 = false;
+let anySelected2 = false;
+options1.forEach(opt => {
+const isSelected = opt.classList.contains('selected');
+if (isSelected) anySelected1 = true;
+const shouldBeSelected = opt.dataset.correct === 'true';
+if (shouldBeSelected && isSelected) opt.classList.add('correct');
+else if (!shouldBeSelected && isSelected) { opt.classList.add('incorrect'); allCorrect1 = false; }
+else if (shouldBeSelected && !isSelected) allCorrect1 = false;
+opt.classList.add('disabled');
+});
+options2.forEach(opt => {
+const isSelected = opt.classList.contains('selected');
+if (isSelected) anySelected2 = true;
+const shouldBeSelected = opt.dataset.correct === 'true';
+if (shouldBeSelected && isSelected) opt.classList.add('correct');
+else if (!shouldBeSelected && isSelected) { opt.classList.add('incorrect'); allCorrect2 = false; }
+else if (shouldBeSelected && !isSelected) allCorrect2 = false;
+opt.classList.add('disabled');
+});
+if (!anySelected1 || !anySelected2) {
+feedback.className = 'feedback feedback-warning';
+feedback.innerHTML = '💡 Обери хоча б один варіант у кожному блоці';
+return;
+}
+if (allCorrect1 && allCorrect2) {
+feedback.className = 'feedback feedback-success';
+feedback.innerHTML = '<strong>✅ Правильно!</strong> Ти розпізнав(ла) ризики та правильні дії.';
+progress.stepTasks[4] = Math.max(progress.stepTasks[4], 1);
+progress.completedTasks = Math.max(progress.completedTasks, 14);
+progress.correctAnswers = Math.max(progress.correctAnswers, 14);
+saveProgress();
+showToast('🎉 Завдання 1 виконано!');
+} else {
+feedback.className = 'feedback feedback-error';
+feedback.innerHTML = '<strong>❌ Не зовсім правильно.</strong> Спробуй ще раз.';
+}
+}
+function retryS5Task1() {
+document.querySelectorAll('#s5Task1Options .option, #s5Task1Options2 .option').forEach(opt => {
+opt.classList.remove('selected', 'correct', 'incorrect', 'disabled');
+});
+document.getElementById('s5Task1Feedback').style.display = 'none';
+showToast('🔄 Спробуй ще раз');
+}
+function checkS5Task2() {
+const blocks = document.querySelectorAll('#step5Page .category-block');
+const feedback = document.getElementById('s5Task2Feedback');
+feedback.style.display = 'block';
+let allSelected = true;
+let allCorrect = true;
+blocks.forEach(block => {
+const selected = block.querySelector('.category-option.selected');
+if (!selected) { allSelected = false; return; }
+const isCorrect = selected.dataset.correct === 'true';
+if (isCorrect) selected.classList.add('correct');
+else {
+selected.classList.add('incorrect');
+allCorrect = false;
+block.querySelectorAll('.category-option').forEach(opt => {
+if (opt.dataset.correct === 'true') opt.classList.add('correct');
+});
+}
+selected.classList.remove('selected');
+});
+if (!allSelected) {
+feedback.className = 'feedback feedback-warning';
+feedback.innerHTML = '💡 Обери правильний варіант у кожній ситуації!';
+return;
+}
+if (allCorrect) {
+feedback.className = 'feedback feedback-success';
+feedback.innerHTML = '<strong>✅ Чудово!</strong> Ти зрозумів(ла) ефект метелика.';
+progress.stepTasks[4] = Math.max(progress.stepTasks[4], 2);
+progress.completedTasks = Math.max(progress.completedTasks, 15);
+progress.correctAnswers = Math.max(progress.correctAnswers, 15);
+saveProgress();
+showToast('🎉 Завдання 2 виконано!');
+} else {
+feedback.className = 'feedback feedback-error';
+feedback.innerHTML = '<strong>❌ Є помилки.</strong> Правильні варіанти виділено зеленим.';
+}
+}
+function retryS5Task2() {
+document.querySelectorAll('#step5Page .category-option').forEach(opt => {
+opt.classList.remove('selected', 'correct', 'incorrect');
+});
+document.getElementById('s5Task2Feedback').style.display = 'none';
+showToast('🔄 Спробуй ще раз');
+}
+function initS5DragAndDrop() {
+initUniversalDragDrop('s5DragItems', '#s5DropZones .drop-zone', dropS5);
+}
+function dropS5(e) {
+e.preventDefault();
+this.classList.remove('drag-over');
+if (draggedItem) {
+if (this.classList.contains('filled')) {
+const existingText = this.querySelector('.drop-zone-text').textContent;
+const existingStep = this.dataset.step;
+const newItem = document.createElement('div');
+newItem.className = 'drag-item';
+newItem.draggable = true;
+newItem.dataset.step = existingStep;
+newItem.innerHTML = `<div>${existingText}</div>`;
+newItem.addEventListener('dragstart', dragStart);
+newItem.addEventListener('dragend', dragEnd);
+newItem.addEventListener('touchstart', touchStart, { passive: false });
+newItem.addEventListener('touchmove', touchMove, { passive: false });
+newItem.addEventListener('touchend', touchEnd, { passive: false });
+document.getElementById('s5DragItems').appendChild(newItem);
+}
+const itemText = draggedItem.querySelector('div').textContent;
+this.innerHTML = `<div class="drop-zone-number">${this.dataset.position}</div><div class="drop-zone-text">${itemText}</div>`;
+this.classList.add('filled');
+this.dataset.step = draggedItem.dataset.step;
+draggedItem.remove();
+draggedItem = null;
+}
+}
+function checkS5Task3() {
+const dropZones = document.querySelectorAll('#s5DropZones .drop-zone');
+const feedback = document.getElementById('s5Task3Feedback');
+feedback.style.display = 'block';
+let allFilled = true;
+let dragCorrect = true;
+dropZones.forEach(zone => {
+if (!zone.classList.contains('filled')) {
+allFilled = false;
+return;
+}
+const position = parseInt(zone.dataset.position);
+const step = parseInt(zone.dataset.step);
+if (position === step) {
+zone.classList.add('correct');
+zone.classList.remove('incorrect');
+} else {
+zone.classList.add('incorrect');
+zone.classList.remove('correct');
+dragCorrect = false;
+}
+});
+if (!allFilled) {
+feedback.className = 'feedback feedback-warning';
+feedback.innerHTML = '💡 Заповни всі позиції (1-2-3-4)!';
+return;
+}
+if (dragCorrect) {
+feedback.className = 'feedback feedback-success';
+feedback.innerHTML = '<strong>✅ Правильно!</strong> Ти впорядкував(ла) пріоритети.';
+progress.stepTasks[4] = Math.max(progress.stepTasks[4], 3);
+progress.completedTasks = Math.max(progress.completedTasks, 16);
+progress.correctAnswers = Math.max(progress.correctAnswers, 16);
+saveProgress();
+showToast('🎉 Завдання 3 виконано!');
+} else {
+feedback.className = 'feedback feedback-error';
+feedback.innerHTML = '<strong>❌ Неправильно.</strong> Спробуй ще раз!';
+}
+}
+function retryS5Task3() {
+document.querySelectorAll('#s5DropZones .drop-zone').forEach(zone => {
+zone.classList.remove('filled', 'correct', 'incorrect');
+zone.innerHTML = `<div class="drop-zone-number">${zone.dataset.position}</div><div class="drop-zone-text">Перетягни сюди</div>`;
+delete zone.dataset.step;
+});
+const dragItemsContainer = document.getElementById('s5DragItems');
+dragItemsContainer.innerHTML = `
+<div class="drag-item" draggable="true" data-step="4">🤝 Взаємодопомога між жителями</div>
+<div class="drag-item" draggable="true" data-step="1">🚦 Освітлення вулиць і переходів</div>
+<div class="drag-item" draggable="true" data-step="3">📋 Чіткі правила безпеки</div>
+<div class="drag-item" draggable="true" data-step="2">🛡️ Робота служб безпеки</div>
+`;
+initS5DragAndDrop();
+document.getElementById('s5Task3Feedback').style.display = 'none';
+showToast('🔄 Спробуй ще раз');
+}
+function checkS5Task4() {
+const blocks = document.querySelectorAll('#step5Page .category-block');
+const feedback = document.getElementById('s5Task4Feedback');
+feedback.style.display = 'block';
+let allSelected = true;
+let allCorrect = true;
+blocks.forEach(block => {
+const selected = block.querySelector('.category-option.selected');
+if (!selected) { allSelected = false; return; }
+const isCorrect = selected.dataset.correct === 'true';
+if (isCorrect) selected.classList.add('correct');
+else {
+selected.classList.add('incorrect');
+allCorrect = false;
+block.querySelectorAll('.category-option').forEach(opt => {
+if (opt.dataset.correct === 'true') opt.classList.add('correct');
+});
+}
+selected.classList.remove('selected');
+});
+if (!allSelected) {
+feedback.className = 'feedback feedback-warning';
+feedback.innerHTML = '💡 Обери правильний варіант у кожній ситуації!';
+return;
+}
+if (allCorrect) {
+feedback.className = 'feedback feedback-success';
+feedback.innerHTML = '<strong>✅ Чудово!</strong> Ти правильно обрав(ла) відповідальні рішення.';
+progress.stepTasks[4] = 4;
+progress.completedTasks = Math.max(progress.completedTasks, 17);
+progress.correctAnswers = Math.max(progress.correctAnswers, 17);
+progress.completedSteps = 5;
+saveProgress();
+showToast('🎉 Крок 5 завершено!');
+} else {
+feedback.className = 'feedback feedback-error';
+feedback.innerHTML = '<strong>❌ Є помилки.</strong> Правильні варіанти виділено зеленим.';
+}
+}
+function retryS5Task4() {
+document.querySelectorAll('#step5Page .category-option').forEach(opt => {
+opt.classList.remove('selected', 'correct', 'incorrect');
+});
+document.getElementById('s5Task4Feedback').style.display = 'none';
+showToast('🔄 Спробуй ще раз');
+}
+
+// ============ STEP 6 ============
+function rate(skillIndex, rating) {
+progress.selfRatings[skillIndex - 1] = rating;
+saveProgress();
+const ratingContainer = document.querySelector(`.star-rating[data-skill="${skillIndex}"]`);
+const stars = ratingContainer.querySelectorAll('.star');
+stars.forEach((star, idx) => {
+if (idx < rating) {
+star.classList.add('active');
+star.setAttribute('aria-label', `${idx + 1} з 5`);
+} else {
+star.classList.remove('active');
+}
+});
+const activeStar = stars[rating - 1];
+if (activeStar) {
+activeStar.style.transform = 'scale(1.3)';
+setTimeout(() => { activeStar.style.transform = ''; }, 200);
+}
+}
+function updateStep6() {
+const percent = Math.round((progress.completedTasks / progress.totalTasks) * 100);
+const accuracy = progress.completedTasks > 0
+? Math.round((progress.correctAnswers / progress.completedTasks) * 100) : 0;
+document.getElementById('statTasks').textContent = `${progress.completedTasks}/${progress.totalTasks}`;
+document.getElementById('statCorrect').textContent = progress.correctAnswers;
+document.getElementById('statSteps').textContent = `${progress.completedSteps}/5`;
+document.getElementById('statAccuracy').textContent = `${accuracy}%`;
+const circle = document.getElementById('progressCircle');
+const circlePercentage = document.getElementById('circlePercentage');
+circle.style.background = `conic-gradient(var(--success) ${percent}%, var(--bg) ${percent}%)`;
+circlePercentage.textContent = `${percent}%`;
+let level = 'Спостерігач', emoji = '☆☆☆☆☆';
+if (percent >= 76) { level = 'Глобальний захисник'; emoji = '⭐⭐⭐⭐⭐'; }
+else if (percent >= 51) { level = 'Експерт безпеки'; emoji = '⭐⭐⭐⭐☆'; }
+else if (percent >= 26) { level = 'Аналітик ризиків'; emoji = '⭐⭐⭐☆☆'; }
+document.getElementById('finalLevelTitle').textContent = level;
+document.getElementById('finalLevelDesc').textContent = emoji;
+const stepsSummary = document.getElementById('stepsSummary');
+stepsSummary.innerHTML = '';
+steps.forEach((step, index) => {
+if (step.tasks > 0) {
+const tasksDone = progress.stepTasks[index] || 0;
+const isCompleted = tasksDone >= step.tasks;
+const stepCard = document.createElement('div');
+stepCard.className = 'step-card';
+stepCard.innerHTML = `
+<div class="step-card-icon">${step.icon}</div>
+<div class="step-card-info">
+<div class="step-card-title">${step.title}</div>
+<div class="step-card-status ${isCompleted ? 'completed' : ''}">
+${tasksDone}/${step.tasks} завдань виконано ${isCompleted ? '✅' : ''}
+</div>
+</div>
+`;
+stepsSummary.appendChild(stepCard);
+}
+});
+progress.selfRatings.forEach((rating, idx) => {
+if (rating > 0) {
+rate(idx + 1, rating);
+}
+});
+}
+function resetProgress() {
+if (confirm('Ти впевнений(а), що хочеш почати спочатку? Весь прогрес буде скинуто.')) {
+localStorage.removeItem('section3Progress');
+progress = {
+completedTasks: 0,
+correctAnswers: 0,
+completedSteps: 0,
+totalTasks: 17,
+currentStep: 0,
+stepTasks: [0, 0, 0, 0, 0],
+selfRatings: [0, 0, 0]
+};
+window.location.reload();
+}
+}
+
+// ============ TOAST ============
+function showToast(message) {
+const container = document.getElementById('toastContainer');
+const toast = document.createElement('div');
+toast.className = 'toast';
+toast.innerHTML = `<span class="toast-icon">✅</span><span class="toast-message">${message}</span>`;
+container.appendChild(toast);
+setTimeout(() => {
+toast.classList.add('hiding');
+setTimeout(() => toast.remove(), 400);
+}, 4000);
+}
+
+// ============ MODALS ============
+function showProgressModal() {
+updateAllDisplays();
+document.getElementById('progressModal').classList.add('active');
+}
+function showHelpModal() {
+document.getElementById('helpModal').classList.add('active');
+}
+function closeModal(modalId) {
+document.getElementById(modalId).classList.remove('active');
+}
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+overlay.addEventListener('click', function(e) {
+if (e.target === this) this.classList.remove('active');
+});
+});
+document.addEventListener('keydown', function(e) {
+if (e.key === 'Escape') {
+document.querySelectorAll('.modal-overlay.active').forEach(modal => {
+modal.classList.remove('active');
+});
+}
+});
+
+// ============ INIT ============
+document.addEventListener('DOMContentLoaded', function() {
+loadProgress();
+goToMainPage();
+});
+</script>
+</body>
+</html>
